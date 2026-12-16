@@ -27,7 +27,7 @@ export default function Sites() {
             </thead>
             <tbody>
               {sites.map((site) => {
-                const { name, url, note } = site;
+                const { name, url, note, favicon } = site;
                 return (
                   <tr
                     key={url}
@@ -39,7 +39,7 @@ export default function Sites() {
                     <td className="py-5 pl-6 md:pl-8 pr-8 border-b border-b-[var(--theme-border)] group-last:border-b-0">
                       <span className="flex items-center gap-5">
                         <img
-                          src={`https://www.google.com/s2/favicons?domain=${url}&sz=48`}
+                          src={favicon ?? `https://www.google.com/s2/favicons?domain=${url}&sz=48`}
                           alt=""
                           width={24}
                           height={24}

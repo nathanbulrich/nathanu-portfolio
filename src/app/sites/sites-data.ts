@@ -3,6 +3,8 @@ export interface Site {
   url: string;
   note: string;
   waitMs?: number;
+  /** Local favicon path, used instead of the Google favicon service. */
+  favicon?: string;
 }
 
 export const sites: Site[] = [
@@ -27,6 +29,7 @@ export const sites: Site[] = [
   { name: "Rauno Freiberg", url: "rauno.me", note: "Delightful interaction details" },
   { name: "Devouring Details", url: "devouringdetails.com", note: "The craft of interaction design" },
   { name: "Fieldwork Software Co.", url: "fieldwork.software", note: "Improving AI lab design capabilities", waitMs: 5000 },
+  { name: "Matthew Vernon", url: "matthewvernon.co", note: "An explorable canvas of motion work", favicon: "/images/site-favicons/matthewvernon-co.png" },
 ];
 
 export function slugForUrl(url: string): string {
