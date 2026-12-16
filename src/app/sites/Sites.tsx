@@ -38,29 +38,38 @@ export default function Sites() {
                   >
                     <td className="py-5 pl-6 md:pl-8 pr-8 border-b border-b-[var(--theme-border)] group-last:border-b-0">
                       <span className="flex items-center gap-5">
-                        <img
-                          src={favicon ?? `https://www.google.com/s2/favicons?domain=${url}&sz=48`}
-                          alt=""
-                          width={24}
-                          height={24}
-                          className="shrink-0"
-                          onLoad={(e) => {
-                            const el = e.currentTarget;
-                            if (el.naturalWidth < 24) {
+                        <span className="relative inline-flex shrink-0">
+                          <img
+                            src={favicon ?? `https://www.google.com/s2/favicons?domain=${url}&sz=48`}
+                            alt=""
+                            width={24}
+                            height={24}
+                            className="shrink-0"
+                            onLoad={(e) => {
+                              const el = e.currentTarget;
+                              if (el.naturalWidth < 24) {
+                                el.style.display = 'none';
+                                (el.nextElementSibling as HTMLElement | null)?.style.setProperty('display', 'none');
+                                const circle = document.createElement('span');
+                                Object.assign(circle.style, { width: '24px', height: '24px', borderRadius: '50%', border: '1px solid var(--theme-border)', display: 'inline-block', flexShrink: '0' });
+                                el.parentElement?.insertBefore(circle, el);
+                              }
+                            }}
+                            onError={(e) => {
+                              const el = e.currentTarget;
                               el.style.display = 'none';
+                              (el.nextElementSibling as HTMLElement | null)?.style.setProperty('display', 'none');
                               const circle = document.createElement('span');
                               Object.assign(circle.style, { width: '24px', height: '24px', borderRadius: '50%', border: '1px solid var(--theme-border)', display: 'inline-block', flexShrink: '0' });
                               el.parentElement?.insertBefore(circle, el);
-                            }
-                          }}
-                          onError={(e) => {
-                            const el = e.currentTarget;
-                            el.style.display = 'none';
-                            const circle = document.createElement('span');
-                            Object.assign(circle.style, { width: '24px', height: '24px', borderRadius: '50%', border: '1px solid var(--theme-border)', display: 'inline-block', flexShrink: '0' });
-                            el.parentElement?.insertBefore(circle, el);
-                          }}
-                        />
+                            }}
+                          />
+                          <span
+                            aria-hidden
+                            className={`pointer-events-none absolute inset-0 ${favicon ? "rounded-full" : ""}`}
+                            style={{ boxShadow: "inset 0 0 0 0.25px var(--theme-border)" }}
+                          />
+                        </span>
                         {name}
                       </span>
                     </td>
