@@ -155,7 +155,9 @@ a:hover {
 /* Sites table — match centered content left edge, extend toward right */
 @media (min-width: 1024px) {
   .sites-layout {
-    padding-left: calc((100vw - 140px - 1200px) / 2 + 48px);
+    /* Same left edge as Work/About: a centered 1200px container with 48px gutters.
+       % padding resolves against the content area (excludes side nav + scrollbar). */
+    padding-left: max(48px, calc((100% - 1200px) / 2 + 48px));
   }
 }
 
