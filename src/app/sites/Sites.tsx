@@ -3,6 +3,8 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useState } from "react";
+import { DialRoot } from "dialkit";
+import "dialkit/styles.css";
 import { useTypeStyle } from "../lib/TypeStyleContext";
 import { sites, type Site } from "./sites-data";
 import { SitePreview } from "./SitePreview";
@@ -76,6 +78,8 @@ export default function Sites() {
         </div>
       </div>
       <SitePreview site={hovered} />
+      {/* Motion tuning panel: dev only. */}
+      {process.env.NODE_ENV !== "production" && <DialRoot position="bottom-right" theme="system" />}
     </main>
   );
 }
