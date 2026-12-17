@@ -28,9 +28,9 @@ export const sites: Site[] = [
   { name: "Khalil Cader", url: "khalilcader.com", note: "Beautiful corner radii" },
   { name: "Rauno Freiberg", url: "rauno.me", note: "Delightful interaction details" },
   { name: "Devouring Details", url: "devouringdetails.com", note: "The craft of interaction design" },
-  { name: "Yavor Punchev", url: "yavor.is", note: "Living ASCII art between design and code" },
+  { name: "Yavor Punchev", url: "yavor.is", note: "Design engineer at Vercel" },
   { name: "Fieldwork Software Co.", url: "fieldwork.software", note: "Improving AI lab design capabilities", waitMs: 5000 },
-  { name: "Matthew Vernon", url: "matthewvernon.co", note: "An explorable canvas of motion work", favicon: "/images/site-favicons/matthewvernon-co.png" },
+  { name: "Matthew Vernon", url: "matthewvernon.co", note: "Designer on the internet", favicon: "/images/site-favicons/matthewvernon-co.png" },
 ];
 
 export function slugForUrl(url: string): string {
