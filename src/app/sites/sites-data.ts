@@ -16,7 +16,7 @@ export const sites: Site[] = [
   { name: "David McGillivray", url: "dmcg.co", note: "Blending brand and product" },
   { name: "Philip Davis", url: "philipcdavis.com", note: "Wonderful iOS prototyping" },
   { name: "Gabriel Valdivia", url: "gabrielvaldivia.com", note: "Early-stage startup design partner" },
-  { name: "Carl Hauser", url: "carlhauser.com", note: "Sketching cleverly presented" },
+  { name: "Carl Hauser", url: "carlhauser.com", note: "Sketching cleverly presented", favicon: "/images/site-favicons/carlhauser-com.png" },
   { name: "U.S. Graphics", url: "usgraphics.com", note: "Engineering-driven graphics philosophy" },
   { name: "Spotted in Prod", url: "spottedinprod.com", note: "The definitive mobile inspo" },
   { name: "History of Software", url: "historyofsoftware.org", note: "A deep dive into the medium" },
