@@ -137,11 +137,15 @@
 .br-ruler::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--r-thumb-w); height: var(--r-thumb-h); margin-top: calc((var(--r-h) - 2px - var(--r-thumb-h)) / 2); background: var(--r-thumb); border: 0; border-radius: 0; }
 .br-ruler::-moz-range-thumb { width: var(--r-thumb-w); height: var(--r-thumb-h); background: var(--r-thumb); border: 0; border-radius: 0; }
 
-.br-treat > button { flex: 1; padding: 0; color: var(--mid); }
+.br-treat > button { flex: 1; padding: 0; color: var(--dim); }
+.br-treat > button:hover { background: transparent; color: var(--mid); }
+.br-treat > button[aria-pressed="true"] { background: transparent; color: var(--hi); }
+.br-treat:hover, .br-treat:focus-within { border-color: var(--line-2); }
+.br-treat > button:focus-visible { outline: none; }
 
 .br-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.br-swatch { gap: 10px; cursor: pointer; font-variant-numeric: tabular-nums; }
-.br-swatch input { flex: none; width: 18px; height: 18px; padding: 0; border: 1px solid var(--line-2); background: none; cursor: pointer; }
+.br-swatch { --sw: 18px; gap: 10px; cursor: pointer; font-variant-numeric: tabular-nums; padding-left: calc((var(--h) - 2px - var(--sw)) / 2); }
+.br-swatch input { flex: none; width: var(--sw); height: var(--sw); margin: 0; padding: 0; align-self: center; border: 1px solid var(--line-2); background: none; cursor: pointer; }
 .br-swatch input::-webkit-color-swatch-wrapper { padding: 0; }
 .br-swatch input::-webkit-color-swatch { border: 0; }
 .br-swatch input::-moz-color-swatch { border: 0; }
@@ -150,7 +154,7 @@
 .br-msg { margin: 0; font-size: 11px; color: var(--mid); }
 .br-msg:empty { display: none; }
 
-.br-keys { display: grid; gap: 0; margin: 0; }
+.br-keys { display: grid; gap: 0; margin: 0; padding: 6px 12px; background: var(--field); border: 1px solid var(--line-2); }
 .br-keys > div { display: flex; align-items: center; gap: 12px; height: 28px; }
 .br-keys dt { flex: none; width: 84px; }
 .br-keys dt kbd { color: var(--hi); }
