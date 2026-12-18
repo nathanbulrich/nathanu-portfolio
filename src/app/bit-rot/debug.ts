@@ -14,15 +14,16 @@ const LABEL_FONTS: Record<string, string> = { mono: '"Berkeley Mono", ui-monospa
 export const GROUPS: Group[] = [
   {
     id: "panel", title: "Panel tokens", target: ".br", controls: [
-      { k: "--h", label: "Field height", v: "44", min: 24, max: 56, step: 1, unit: "px" },
+      { k: "--h", label: "Field height", v: "48", min: 24, max: 56, step: 1, unit: "px" },
       { k: "--fgap", label: "Gap between fields", v: "20", min: 0, max: 40, step: 1, unit: "px" },
-      { k: "--lgap", label: "Label to field", v: "8", min: 0, max: 20, step: 1, unit: "px" },
-      { k: "--lsize", label: "Label size", v: "12", min: 8, max: 18, step: 0.5, unit: "px" },
+      { k: "--lgap", label: "Label to field", v: "10", min: 0, max: 20, step: 1, unit: "px" },
+      { k: "--lsize", label: "Label size", v: "13", min: 6, max: 24, step: 0.5, unit: "px" },
       { k: "--ltrack", label: "Label tracking", v: "0", min: -0.02, max: 0.2, step: 0.01, unit: "em" },
       { k: "--lcase", label: "Label case", v: "none", options: [["uppercase", "Uppercase"], ["none", "As written"], ["lowercase", "Lowercase"]] },
       { k: "--lfont", label: "Label face", v: "mono", options: [["mono", "Berkeley Mono"], ["frak", "UnifrakturMaguntia"]] },
       { k: "--lweight", label: "Label weight", v: "400", options: [["400", "Regular"], ["700", "Bold"]] },
       { k: "--lstyle", label: "Label style", v: "normal", options: [["normal", "Upright"], ["italic", "Oblique"]] },
+      { k: "--hsize", label: "Section heading size", v: "26", min: 12, max: 60, step: 1, unit: "px" },
       { k: "--lcolor", label: "Label colour", v: "dim", options: [["dim", "Dim #6a6a6a"], ["mid", "Mid #9b9b9b"], ["hi", "Bright #e6e6e6"]] },
     ],
   },
@@ -67,12 +68,15 @@ function mountGroup(root: HTMLElement, g: Group): () => void {
       i.addEventListener("input", () => { vals[c.k] = i.value; apply(); });
       l.append(i);
     } else {
-      const out = document.createElement("output");
+      const num = document.createElement("input");
+      num.type = "number"; num.className = "br-num"; num.step = String(c.step); num.value = val(c);
+      num.setAttribute("aria-label", `${c.label} (${c.unit || "count"})`);
       const r = document.createElement("input");
       r.type = "range"; r.min = String(c.min); r.max = String(c.max); r.step = String(c.step); r.value = val(c);
-      out.textContent = r.value + c.unit;
-      r.addEventListener("input", () => { vals[c.k] = r.value; out.textContent = r.value + c.unit; apply(); });
-      l.append(out, r);
+      r.addEventListener("input", () => { vals[c.k] = r.value; num.value = r.value; apply(); });
+      num.addEventListener("input", () => { if (num.value === "" || isNaN(+num.value)) return; vals[c.k] = num.value; r.value = num.value; apply(); });
+      name.textContent = `${c.label}${c.unit ? ` (${c.unit})` : ""}`;
+      l.append(num, r);
     }
     return l;
   }));
