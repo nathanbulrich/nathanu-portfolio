@@ -50,6 +50,7 @@
 .br.is-editing .br-stage { cursor: crosshair; touch-action: none; }
 .br.is-editing:not(.tool-v) .br-stage { cursor: cell; }
 .br.tool-v .br-stage.is-over { cursor: move; }
+.br.tool-v.is-alt .br-stage.is-over { cursor: copy; }
 
 /* ---------- panel: a stack of boxed spec tables */
 .br-panel { grid-area: panel; overflow-y: auto; overscroll-behavior: contain; background: var(--panel); border-right: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }

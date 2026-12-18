@@ -8,8 +8,9 @@ type Cov = { gw: number; gh: number; a: Float32Array };
 type Rect = { x0: number; y0: number; x1: number; y1: number };
 type Cell = { x: number; y: number; i: number };
 type Tool = "b" | "e" | "v";
-type Float = { px: [number, number][]; base: Map<number, number>; x: number; y: number; w: number; h: number };
-type Drag = { mode: "marquee"; sx: number; sy: number; moved?: boolean } | { mode: "move"; sx: number; sy: number; ox: number; oy: number };
+// keep = what was under the selection left in place (duplicate), cut = the selection cleared (move)
+type Float = { px: [number, number][]; keep: Map<number, number>; cut: Map<number, number>; copy: boolean; x: number; y: number; w: number; h: number };
+type Drag = { mode: "marquee"; sx: number; sy: number; moved?: boolean } | { mode: "move"; sx: number; sy: number; ox: number; oy: number; lifted: boolean };
 
 export const FONTS: Font[] = [
   { l: "UnifrakturMaguntia", fam: "UnifrakturMaguntia", w: 400, s: "normal" },
@@ -432,19 +433,19 @@ export function mount(root: HTMLElement): () => void {
   function lift(copy: boolean) {
     if (float || !selR) return;
     snap();
-    const { gw } = gdim(), px: [number, number][] = [], base = new Map(edits);
+    const { gw } = gdim(), px: [number, number][] = [], keep = new Map(edits), cut = new Map(edits);
     for (let y = selR.y0; y <= selR.y1; y++)
       for (let x = selR.x0; x <= selR.x1; x++) {
         const i = y * gw + x;
         if (isOn(i)) px.push([x - selR.x0, y - selR.y0]);
-        if (!copy) base.set(i, 0);
+        cut.set(i, 0);
       }
-    float = { px, base, x: selR.x0, y: selR.y0, w: selR.x1 - selR.x0, h: selR.y1 - selR.y0 };
+    float = { px, keep, cut, copy, x: selR.x0, y: selR.y0, w: selR.x1 - selR.x0, h: selR.y1 - selR.y0 };
   }
   function place(x: number, y: number) {
     if (!float) return;
     const { gw, gh } = gdim();
-    float.x = x; float.y = y; edits = new Map(float.base);
+    float.x = x; float.y = y; edits = new Map(float.copy ? float.keep : float.cut);
     for (const [dx, dy] of float.px) {
       const X = x + dx, Y = y + dy;
       if (X >= 0 && Y >= 0 && X < gw && Y < gh) edits.set(Y * gw + X, 1);
@@ -462,7 +463,7 @@ export function mount(root: HTMLElement): () => void {
   }
   function delSel() {
     if (!selR) return;
-    if (float) { edits = new Map(float.base); float = null; }
+    if (float) { edits = new Map(float.copy ? float.keep : float.cut); float = null; }
     else {
       snap();
       const { gw } = gdim();
@@ -494,9 +495,12 @@ export function mount(root: HTMLElement): () => void {
     try { stage.setPointerCapture(e.pointerId); } catch {}
     if (tool === "v") {
       if (inSel(c)) {
-        if (e.altKey && float) commit();
+        // What's floating stays a layer over the canvas until you deselect, so moving it never grabs
+        // what's underneath. ⌥ stamps it down and lifts a fresh copy, as Figma does.
+        if (e.altKey) commit();
+        const lifted = !float;
         lift(e.altKey);
-        if (float) drag = { mode: "move", sx: c.x, sy: c.y, ox: float.x, oy: float.y };
+        if (float) drag = { mode: "move", sx: c.x, sy: c.y, ox: float.x, oy: float.y, lifted };
       } else {
         commit();
         selR = { x0: c.x, y0: c.y, x1: c.x, y1: c.y };
@@ -526,7 +530,8 @@ export function mount(root: HTMLElement): () => void {
       showSel(); edCount();
     } else if (float) {
       const nx = drag.ox + x - drag.sx, ny = drag.oy + y - drag.sy;
-      if (nx !== float.x || ny !== float.y) place(nx, ny);
+      const copy = drag.lifted ? e.altKey : float.copy; // ⌥ only decides copy-or-move for the drag that lifted
+      if (nx !== float.x || ny !== float.y || float.copy !== copy) { float.copy = copy; place(nx, ny); }
     }
   });
   on(stage, "pointerup", () => { if (editing) endStroke(); });
@@ -560,7 +565,14 @@ export function mount(root: HTMLElement): () => void {
   on(q("bitSwitch"), "click", () => resolveTo(target ? 0 : 1));
 
   // Shortcuts follow Photoshop, Aseprite and Figma: B pencil, E eraser, V/M select, ⌥ drag copies
+  const altState = (e: KeyboardEvent) => {
+    root.classList.toggle("is-alt", e.altKey);
+    if (drag && drag.mode === "move" && drag.lifted && float && float.copy !== e.altKey) { float.copy = e.altKey; place(float.x, float.y); }
+  };
+  on(window, "keyup", (e: KeyboardEvent) => { if (e.key === "Alt") altState(e); }, true);
+  on(window, "blur", () => root.classList.remove("is-alt"));
   on(window, "keydown", (e: KeyboardEvent) => {
+    if (e.key === "Alt") { altState(e); e.preventDefault(); return; }
     const el = e.target as HTMLElement;
     const own = () => { e.preventDefault(); e.stopImmediatePropagation(); };
     if (el.closest?.("input,select,textarea")) return;
