@@ -614,6 +614,7 @@ export function mount(root: HTMLElement): () => void {
     q("inkv").textContent = S.ink.toUpperCase();
     q("paperv").textContent = S.paper.toUpperCase();
     qa("[data-style]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.style === S.style)));
+    setT("stylev", S.style[0].toUpperCase() + S.style.slice(1));
     root.style.setProperty("--paper", S.paper);
   }
   function setCell(v: number) {

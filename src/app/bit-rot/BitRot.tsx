@@ -25,7 +25,7 @@ function TreatmentIcon({ kind }: { kind: string }) {
   const cells = Array.from({ length: 36 }, (_, i) => ({ x: i % 6, y: Math.floor(i / 6) }));
   const ramp = (x: number, y: number) => (x + y) / 10; // coverage rises toward the corner
   return (
-    <svg viewBox="0 0 24 24" width={28} height={28} aria-hidden="true" shapeRendering={kind === "square" || kind === "dither" ? "crispEdges" : undefined}>
+    <svg viewBox="0 0 24 24" width={18} height={18} aria-hidden="true" shapeRendering={kind === "square" || kind === "dither" ? "crispEdges" : undefined}>
       {cells.map(({ x, y }) => {
         const k = `${x}-${y}`, X = x * 4, Y = y * 4, v = ramp(x, y);
         if (kind === "square") return v > 0.45 ? <rect key={k} x={X + 0.5} y={Y + 0.5} width={3} height={3} fill="currentColor" /> : null;
@@ -96,27 +96,29 @@ export default function BitRot() {
       </main>
 
       <aside className="br-panel" aria-label="Controls">
+        {/* One system: every control is a 36px box (--h); multi-part controls are a single
+            bordered group split by hairlines; labels sit above in small caps. */}
         <section className="br-sec">
           <h2>Source</h2>
-          <div className="br-table">
-            <label className="br-row br-row-stack">
-              <small>Text</small>
-              <input data-br="word" type="text" maxLength={40} autoComplete="off" spellCheck={false} className="br-word" />
-            </label>
-            <label className="br-row br-row-stack">
-              <small>Typeface</small>
-              <select data-br="font" />
-            </label>
-            <div className="br-row br-row-stack">
-              <small>Google Font</small>
-              <div className="br-inline">
-                <input data-br="gname" type="text" placeholder="Name, e.g. Tilt Warp" autoComplete="off" aria-label="Google Font name" />
-                <button className="br-btn" data-br="gload">Load</button>
-              </div>
+          <label className="br-f">
+            <span className="br-l">Text</span>
+            <input className="br-c" data-br="word" type="text" maxLength={40} autoComplete="off" spellCheck={false} />
+          </label>
+          <label className="br-f">
+            <span className="br-l">Typeface</span>
+            <select className="br-c" data-br="font" />
+          </label>
+          <div className="br-f">
+            <span className="br-l">Google Font</span>
+            <div className="br-g">
+              <input data-br="gname" type="text" placeholder="Font name" autoComplete="off" aria-label="Google Font name" />
+              <button data-br="gload">Load</button>
             </div>
-            <label className="br-row br-file">
-              <small>Upload</small>
-              <span><em>+</em></span>
+          </div>
+          <div className="br-f">
+            <span className="br-l">Upload</span>
+            <label className="br-c br-file">
+              <span>Choose font file</span><i>+</i>
               <input data-br="upload" type="file" accept=".ttf,.otf,.woff,.woff2,font/*" />
             </label>
           </div>
@@ -124,63 +126,58 @@ export default function BitRot() {
 
         <section className="br-sec">
           <h2>Raster</h2>
-          <div className="br-table">
-            <div className="br-row br-row-stack">
-              <small>Pixel size</small>
-              <div className="br-stepper">
-                <button className="br-btn" data-br="cellDec" aria-label="Smaller pixels">−</button>
-                <output data-br="cellv">04</output><span className="br-unit">px</span>
-                <button className="br-btn" data-br="cellInc" aria-label="Larger pixels">+</button>
-              </div>
+          <div className="br-f">
+            <span className="br-l">Pixel size</span>
+            <div className="br-g br-stepper">
+              <button data-br="cellDec" aria-label="Smaller pixels">−</button>
               <input data-br="cell" type="range" min={1} max={40} step={1} aria-label="Pixel size" className="br-ruler" />
+              <output><span data-br="cellv">04</span> px</output>
+              <button data-br="cellInc" aria-label="Larger pixels">+</button>
             </div>
-            <div className="br-row br-row-stack">
-              <small>Treatment</small>
-              <div className="br-treat">
-                {TREATMENTS.map((k) => (
-                  <button key={k} className="br-btn" data-style={k} aria-pressed="false">
-                    <TreatmentIcon kind={k} />
-                    <span>{LABEL[k]}</span>
-                  </button>
-                ))}
-              </div>
+          </div>
+          <div className="br-f">
+            <span className="br-l">Treatment <b data-br="stylev">Square</b></span>
+            <div className="br-g br-treat">
+              {TREATMENTS.map((k) => (
+                <button key={k} data-style={k} aria-pressed="false" title={LABEL[k]} aria-label={LABEL[k]}>
+                  <TreatmentIcon kind={k} />
+                </button>
+              ))}
             </div>
           </div>
         </section>
 
         <section className="br-sec">
           <h2>Ink</h2>
-          <div className="br-table">
-            <label className="br-row br-swatch">
-              <small>Ink</small>
-              <input data-br="ink" type="color" />
-              <span data-br="inkv" />
+          <div className="br-pair">
+            <label className="br-f">
+              <span className="br-l">Ink</span>
+              <span className="br-c br-swatch"><input data-br="ink" type="color" /><span data-br="inkv" /></span>
             </label>
-            <label className="br-row br-swatch">
-              <small>Paper</small>
-              <input data-br="paper" type="color" />
-              <span data-br="paperv" />
+            <label className="br-f">
+              <span className="br-l">Paper</span>
+              <span className="br-c br-swatch"><input data-br="paper" type="color" /><span data-br="paperv" /></span>
             </label>
           </div>
         </section>
 
         <section className="br-sec">
           <h2>Output</h2>
-          <div className="br-table">
-            <div className="br-row br-triple">
-              <button className="br-btn" data-br="savePng">PNG</button>
-              <button className="br-btn" data-br="saveSvg">SVG</button>
-              <button className="br-btn" data-br="copySvg">Copy SVG</button>
+          <div className="br-f">
+            <div className="br-g br-out">
+              <button data-br="savePng">PNG</button>
+              <button data-br="saveSvg">SVG</button>
+              <button data-br="copySvg">Copy SVG</button>
             </div>
-            <p className="br-row br-msg" data-br="msg" role="status" />
+            <p className="br-msg" data-br="msg" role="status" />
           </div>
         </section>
 
         <section className="br-sec">
           <h2>Keys</h2>
-          <dl className="br-table br-keys">
+          <dl className="br-keys">
             {keys.map(([k, v]) => (
-              <div className="br-row" key={k}>
+              <div key={k}>
                 <dt><kbd>{k}</kbd></dt>
                 <dd>{v}</dd>
               </div>
