@@ -41,15 +41,6 @@ function TreatmentIcon({ kind }: { kind: string }) {
   );
 }
 
-function Reg({ className }: { className: string }) {
-  return (
-    <svg className={`br-reg ${className}`} viewBox="0 0 22 22" width={22} height={22} aria-hidden="true">
-      <circle cx="11" cy="11" r="5.5" fill="none" stroke="currentColor" />
-      <path d="M11 0v22M0 11h22" stroke="currentColor" />
-    </svg>
-  );
-}
-
 const LABEL: Record<string, string> = { square: "Square", stitch: "Stitch", dot: "Dot", halftone: "Halftone", dither: "Dither", scan: "Scan" };
 
 export default function BitRot() {
@@ -72,7 +63,6 @@ export default function BitRot() {
           <canvas data-br="cv" aria-label="Pixel rendering of the word" />
           <i className="br-hov" data-br="hov" />
           <i className="br-sel" data-br="sel" />
-          <Reg className="tl" /><Reg className="tr" /><Reg className="bl" /><Reg className="br-r" />
           <div className="br-tip" data-br="tip" />
         </div>
 
