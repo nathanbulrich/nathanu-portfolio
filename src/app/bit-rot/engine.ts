@@ -628,8 +628,6 @@ export function mount(root: HTMLElement): () => void {
   });
   on(sel, "change", () => { fontIdx = +sel.value; S.font = fonts[fontIdx].l; save(); build(); });
   on(q("cell"), "input", (e: Event) => setCell(+(e.target as HTMLInputElement).value));
-  on(q("cellDec"), "click", () => setCell(S.cell - 1));
-  on(q("cellInc"), "click", () => setCell(S.cell + 1));
   qa("[data-style]").forEach((b) => on(b, "click", () => { S.style = b.dataset.style as Treatment; save(); syncUI(); refresh(); }));
   on(q("ink"), "input", (e: Event) => { S.ink = (e.target as HTMLInputElement).value; save(); syncUI(); build(); });
   on(q("paper"), "input", (e: Event) => { S.paper = (e.target as HTMLInputElement).value; save(); syncUI(); shown = -1; draw(); });

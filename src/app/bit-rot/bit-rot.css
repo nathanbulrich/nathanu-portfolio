@@ -68,8 +68,7 @@
    border; a group (.br-g) is one such box split into parts by hairlines. Labels (.br-l) sit
    6px above, in 10px small caps; sections stack fields 14px apart. */
 .br-panel { --h: 36px; }
-.br-sec { padding: 20px 16px 22px; border-bottom: 1px solid var(--line); display: grid; gap: 14px; }
-.br-sec:last-child { border-bottom: 0; }
+.br-sec { padding: 18px 16px 18px; display: grid; gap: 14px; }
 .br-sec h2 { margin: 0 0 -2px; font-family: "UnifrakturMaguntia", "Berkeley Mono", serif; font-size: 26px; line-height: 1.1; font-weight: 400; letter-spacing: 0; text-transform: none; color: #fff; }
 .br-f { display: grid; gap: 6px; margin: 0; min-width: 0; }
 .br-l { display: flex; justify-content: space-between; font-size: 10px; line-height: 1; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); }
@@ -95,15 +94,15 @@
 .br-file i { font-style: normal; color: var(--dim); }
 .br-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
-.br-stepper > button { width: var(--h); padding: 0; font-size: 15px; }
-.br-stepper output { flex: none; display: flex; align-items: center; gap: 4px; padding: 0 10px; color: var(--dim); font-size: 10px; text-transform: uppercase; }
-.br-stepper output span { color: var(--hi); font-size: 13px; font-variant-numeric: tabular-nums; }
-/* the pixel-size slider reads as a ruler: a tick every pixel, a longer one every five */
-.br-ruler { flex: 1; appearance: none; padding: 0 8px !important; cursor: ew-resize; background:
-  repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px calc((100% - 17px) / 39)) 8px 50% / calc(100% - 16px) 6px no-repeat,
-  repeating-linear-gradient(90deg, var(--dim) 0 1px, transparent 1px calc((100% - 17px) / 39 * 5)) 8px 50% / calc(100% - 16px) 12px no-repeat !important; }
-.br-ruler::-webkit-slider-thumb { appearance: none; width: 3px; height: 20px; background: var(--hi); border: 0; border-radius: 0; }
-.br-ruler::-moz-range-thumb { width: 3px; height: 20px; background: var(--hi); border: 0; border-radius: 0; }
+.br-l b span { font-variant-numeric: tabular-nums; }
+/* the pixel-size slider is a full-height ruler: a tick every pixel, a longer one every five */
+.br-ruler { display: block; width: 100%; height: var(--h); margin: 0; padding: 0; border: 0; appearance: none; -webkit-appearance: none; cursor: ew-resize; background:
+  repeating-linear-gradient(90deg, var(--dim) 0 1px, transparent 1px calc((100% - 3px) / 39 * 5)) 1px 0 / calc(100% - 2px) 100% no-repeat,
+  repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px calc((100% - 3px) / 39)) 1px 0 / calc(100% - 2px) 100% no-repeat; }
+.br-ruler::-webkit-slider-runnable-track { height: var(--h); background: transparent; }
+.br-ruler::-moz-range-track { height: var(--h); background: transparent; }
+.br-ruler::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 3px; height: var(--h); background: var(--hi); border: 0; border-radius: 0; }
+.br-ruler::-moz-range-thumb { width: 3px; height: var(--h); background: var(--hi); border: 0; border-radius: 0; }
 
 .br-treat > button { flex: 1; padding: 0; color: var(--mid); }
 

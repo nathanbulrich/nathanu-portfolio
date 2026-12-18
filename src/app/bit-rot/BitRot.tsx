@@ -127,13 +127,8 @@ export default function BitRot() {
         <section className="br-sec">
           <h2>Raster</h2>
           <div className="br-f">
-            <span className="br-l">Pixel size</span>
-            <div className="br-g br-stepper">
-              <button data-br="cellDec" aria-label="Smaller pixels">−</button>
-              <input data-br="cell" type="range" min={1} max={40} step={1} aria-label="Pixel size" className="br-ruler" />
-              <output><span data-br="cellv">04</span> px</output>
-              <button data-br="cellInc" aria-label="Larger pixels">+</button>
-            </div>
+            <span className="br-l">Pixel size <b><span data-br="cellv">04</span> px</b></span>
+            <input data-br="cell" type="range" min={1} max={40} step={1} aria-label="Pixel size" className="br-ruler" />
           </div>
           <div className="br-f">
             <span className="br-l">Treatment <b data-br="stylev">Square</b></span>
