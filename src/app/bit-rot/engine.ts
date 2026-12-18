@@ -139,7 +139,7 @@ export function mount(root: HTMLElement): () => void {
   const gdim = () => { const b = bc(); return { gw: Math.ceil(W / b), gh: Math.ceil(H / b) }; };
 
   // ---------- rendering
-  // The face as set in the Type section: weight and italic override the face (synthesised where missing)
+  // The face as set in the Type section: weight overrides the face (synthesised where missing); italic follows the face
   const face = (f: Font): Font => ({ ...f, w: S.weight || f.w, s: S.italic ? "italic" : f.s });
   function cased(txt: string) {
     if (S.case === "upper") return txt.toUpperCase();
@@ -661,7 +661,6 @@ export function mount(root: HTMLElement): () => void {
     setT("stylev", S.style[0].toUpperCase() + S.style.slice(1));
     qa("[data-num]").forEach((el) => { const k = el.dataset.num as NumKey; if (document.activeElement !== el) (el as HTMLInputElement).value = String(S[k]); });
     qa("[data-case]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.case === S.case)));
-    qa("[data-italic]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.italic === "1") === S.italic)));
     root.style.setProperty("--paper", S.paper);
   }
   // The slider's max is the number of pixel steps, one tick each (--r-n in bit-rot.css)
@@ -761,21 +760,36 @@ export function mount(root: HTMLElement): () => void {
       inp.value = String(S[k]); retype();
     });
   });
-  // Drag a label left or right to scrub its value; ⇧ moves ten times faster
-  qa("[data-scrub]").forEach((lab) => {
-    const k = lab.dataset.scrub as NumKey, inp = root.querySelector<HTMLInputElement>(`[data-num="${k}"]`)!;
-    on(lab, "pointerdown", (e: PointerEvent) => {
+  // Drag a field or its label left or right to change its value (⇧ ten times faster).
+  // A press on the field that doesn't move puts the cursor in it for typing.
+  qa("[data-scrub]").forEach((el) => {
+    const k = el.dataset.scrub as NumKey, inp = root.querySelector<HTMLInputElement>(`[data-num="${k}"]`)!;
+    on(el, "pointerdown", (e: PointerEvent) => {
+      if (e.button > 0 || document.activeElement === inp) return; // already typing: leave the cursor alone
       e.preventDefault();
-      const x0 = e.clientX, v0 = S[k], st = +inp.step || 1, per = st >= 100 ? 24 : 2;
-      try { lab.setPointerCapture(e.pointerId); } catch {}
-      const mv = (ev: PointerEvent) => { S[k] = lim(inp, v0 + Math.round((ev.clientX - x0) / per) * st * (ev.shiftKey ? 10 : 1)); retype(); };
-      const up = () => { lab.removeEventListener("pointermove", mv as EventListener); lab.removeEventListener("pointerup", up); };
-      lab.addEventListener("pointermove", mv as EventListener);
-      lab.addEventListener("pointerup", up);
+      const x0 = e.clientX, v0 = S[k], st = +inp.step || 1, per = st >= 100 ? 24 : 3;
+      let moved = false;
+      try { el.setPointerCapture(e.pointerId); } catch {}
+      el.classList.add("is-scrub");
+      const mv = (ev: PointerEvent) => {
+        if (!moved && Math.abs(ev.clientX - x0) < 3) return;
+        moved = true;
+        const v = lim(inp, v0 + Math.round((ev.clientX - x0) / per) * st * (ev.shiftKey ? 10 : 1));
+        if (v !== S[k]) { S[k] = v; retype(); }
+      };
+      const up = () => {
+        el.removeEventListener("pointermove", mv as EventListener);
+        el.removeEventListener("pointerup", up);
+        el.removeEventListener("pointercancel", up);
+        el.classList.remove("is-scrub");
+        if (!moved && el.classList.contains("br-num")) { inp.focus(); inp.select(); }
+      };
+      el.addEventListener("pointermove", mv as EventListener);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
     });
   });
   qa("[data-case]").forEach((b) => on(b, "click", () => { S.case = b.dataset.case!; retype(); }));
-  qa("[data-italic]").forEach((b) => on(b, "click", () => { S.italic = b.dataset.italic === "1"; retype(); }));
   qa("[data-style]").forEach((b) => on(b, "click", () => { S.style = b.dataset.style as Treatment; save(); syncUI(); refresh(); }));
   on(q("ink"), "input", (e: Event) => { S.ink = (e.target as HTMLInputElement).value; save(); syncUI(); build(); });
   on(q("paper"), "input", (e: Event) => { S.paper = (e.target as HTMLInputElement).value; save(); syncUI(); shown = -1; draw(); });
@@ -812,8 +826,8 @@ export function mount(root: HTMLElement): () => void {
       await ff.load();
       document.fonts.add(ff);
       fonts.push({ l: file.name.replace(/\.\w+$/, ""), fam, w: 400, s: "normal" });
-      fontIdx = fonts.length - 1; fillFonts(); build(); msg(`Using ${file.name}`);
-    } catch { msg("That file couldn’t be read as a font"); }
+      fontIdx = fonts.length - 1; fillFonts(); build(); msg(`Using ${file.name}`, "fmsg");
+    } catch { msg("That file couldn’t be read as a font", "fmsg"); }
     input.value = "";
   });
 

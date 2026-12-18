@@ -41,7 +41,7 @@ function TreatmentIcon({ kind }: { kind: string }) {
   );
 }
 
-// Type controls: number fields whose label scrubs on drag; ↑↓ step, ⇧ ×10
+// Type controls: drag a field or its label left/right to change it, click to type; ↑↓ step, ⇧ ×10
 const NUMS = [
   { k: "size", l: "Size", u: "%", min: 10, max: 300, step: 1 },
   { k: "width", l: "Width", u: "%", min: 25, max: 300, step: 1 },
@@ -51,13 +51,13 @@ const NUMS = [
 const CASES = [["as", "Off", "As typed"], ["upper", "ABC", "Uppercase"], ["lower", "abc", "Lowercase"], ["title", "Abc", "Title case"]];
 function Num({ k, l, u, min, max, step }: (typeof NUMS)[number]) {
   return (
-    <label className="br-f">
+    <div className="br-f">
       <span className="br-l br-scrub" data-scrub={k}>{l}</span>
-      <span className="br-c br-num">
+      <span className="br-c br-num" data-scrub={k}>
         <input data-num={k} type="number" min={min} max={max} step={step} inputMode="numeric" />
         {u && <i>{u}</i>}
       </span>
-    </label>
+    </div>
   );
 }
 
@@ -123,16 +123,15 @@ export default function BitRot() {
           </label>
           <div className="br-f br-pick">
             <label className="br-l" htmlFor="br-font">Typeface</label>
-            <input className="br-c br-search" id="br-font" data-br="font" type="text" role="combobox" aria-expanded="false" aria-controls="br-font-list" aria-autocomplete="list" placeholder="Search typefaces" autoComplete="off" spellCheck={false} />
+            <div className="br-row">
+              <input className="br-c br-search" id="br-font" data-br="font" type="text" role="combobox" aria-expanded="false" aria-controls="br-font-list" aria-autocomplete="list" placeholder="Search typefaces" autoComplete="off" spellCheck={false} />
+              <label className="br-c br-add" title="Add a font file">
+                <svg viewBox="0 0 11 11" width={11} height={11} aria-hidden="true"><path d="M5.5 0v11M0 5.5h11" stroke="currentColor" /></svg>
+                <input data-br="upload" type="file" accept=".ttf,.otf,.woff,.woff2,font/*" aria-label="Add a font file" />
+              </label>
+            </div>
             <ul className="br-list" id="br-font-list" data-br="fontList" role="listbox" hidden />
             <p className="br-msg" data-br="fmsg" role="status" />
-          </div>
-          <div className="br-f">
-            <span className="br-l">Upload</span>
-            <label className="br-c br-file">
-              <span>Choose font file</span><i>+</i>
-              <input data-br="upload" type="file" accept=".ttf,.otf,.woff,.woff2,font/*" />
-            </label>
           </div>
         </section>
 
@@ -148,13 +147,6 @@ export default function BitRot() {
             <span className="br-l">Case</span>
             <div className="br-g br-seg">
               {CASES.map(([k, l, t]) => <button key={k} data-case={k} aria-pressed="false" title={t}>{l}</button>)}
-            </div>
-          </div>
-          <div className="br-f">
-            <span className="br-l">Style</span>
-            <div className="br-g br-seg">
-              <button data-italic="0" aria-pressed="false">Roman</button>
-              <button data-italic="1" aria-pressed="false">Italic</button>
             </div>
           </div>
         </section>
