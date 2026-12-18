@@ -7,12 +7,12 @@ type Ctl =
   | { k: string; label: string; v: string; options: [string, string][] };
 
 export const CONTROLS: Ctl[] = [
-  { k: "--h", label: "Field height", v: "36", min: 24, max: 56, step: 1, unit: "px" },
-  { k: "--fgap", label: "Gap between fields", v: "14", min: 0, max: 40, step: 1, unit: "px" },
-  { k: "--lgap", label: "Label to field", v: "6", min: 0, max: 20, step: 1, unit: "px" },
-  { k: "--lsize", label: "Label size", v: "10", min: 8, max: 18, step: 0.5, unit: "px" },
-  { k: "--ltrack", label: "Label tracking", v: "0.08", min: -0.02, max: 0.2, step: 0.01, unit: "em" },
-  { k: "--lcase", label: "Label case", v: "uppercase", options: [["uppercase", "Uppercase"], ["none", "As written"], ["lowercase", "Lowercase"]] },
+  { k: "--h", label: "Field height", v: "44", min: 24, max: 56, step: 1, unit: "px" },
+  { k: "--fgap", label: "Gap between fields", v: "20", min: 0, max: 40, step: 1, unit: "px" },
+  { k: "--lgap", label: "Label to field", v: "8", min: 0, max: 20, step: 1, unit: "px" },
+  { k: "--lsize", label: "Label size", v: "12", min: 8, max: 18, step: 0.5, unit: "px" },
+  { k: "--ltrack", label: "Label tracking", v: "0", min: -0.02, max: 0.2, step: 0.01, unit: "em" },
+  { k: "--lcase", label: "Label case", v: "none", options: [["uppercase", "Uppercase"], ["none", "As written"], ["lowercase", "Lowercase"]] },
   { k: "--lfont", label: "Label face", v: "mono", options: [["mono", "Berkeley Mono"], ["frak", "UnifrakturMaguntia"]] },
   { k: "--lweight", label: "Label weight", v: "400", options: [["400", "Regular"], ["700", "Bold"]] },
   { k: "--lstyle", label: "Label style", v: "normal", options: [["normal", "Upright"], ["italic", "Oblique"]] },
