@@ -103,9 +103,10 @@ export function SitePreview({ site }: Props) {
         const vw = window.innerWidth;
         const vh = window.innerHeight;
         let x = e.clientX + OFFSET;
-        let y = e.clientY + OFFSET;
+        // Sits above the cursor by default; flips below when there's no room at the top.
+        let y = e.clientY - HEIGHT - OFFSET;
         if (x + WIDTH > vw - EDGE_PAD) x = e.clientX - WIDTH - OFFSET;
-        if (y + HEIGHT > vh - EDGE_PAD) y = e.clientY - HEIGHT - OFFSET;
+        if (y < EDGE_PAD) y = e.clientY + OFFSET;
         el.style.setProperty("--preview-x", `${x}px`);
         el.style.setProperty("--preview-y", `${y}px`);
       });
