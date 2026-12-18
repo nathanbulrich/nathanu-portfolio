@@ -611,6 +611,7 @@ export function mount(root: HTMLElement): () => void {
     fillFonts();
     q<HTMLInputElement>("cell").value = String(S.cell);
     q("cellv").textContent = String(S.cell).padStart(2, "0");
+    q("cell").style.setProperty("--p", `${((S.cell - 1) / 39) * 100}%`);
     q<HTMLInputElement>("ink").value = S.ink;
     q<HTMLInputElement>("paper").value = S.paper;
     q("inkv").textContent = S.ink.toUpperCase();

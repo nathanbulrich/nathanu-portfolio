@@ -116,13 +116,23 @@
 
 .br-l b span { font-variant-numeric: tabular-nums; }
 /* the pixel-size slider is a full-height ruler: a tick every pixel, a longer one every five */
-.br-ruler { display: block; width: 100%; height: var(--h); margin: 0; padding: 0; border: 0; appearance: none; -webkit-appearance: none; cursor: ew-resize; background:
-  repeating-linear-gradient(90deg, var(--dim) 0 1px, transparent 1px calc((100% - 3px) / 39 * 5)) 1px 0 / calc(100% - 2px) 100% no-repeat,
-  repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px calc((100% - 3px) / 39)) 1px 0 / calc(100% - 2px) 100% no-repeat; }
-.br-ruler::-webkit-slider-runnable-track { height: var(--h); background: transparent; }
-.br-ruler::-moz-range-track { height: var(--h); background: transparent; }
-.br-ruler::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 3px; height: var(--h); background: var(--hi); border: 0; border-radius: 0; }
-.br-ruler::-moz-range-thumb { width: 3px; height: var(--h); background: var(--hi); border: 0; border-radius: 0; }
+.br-ruler {
+  /* slider tokens: the "Pixel slider" debug box edits these live */
+  --r-h: var(--h); --r-y: 0%; --r-bg: transparent; --r-border: 0px solid transparent;
+  --r-minor: #2f2f2f; --r-minor-w: 1px; --r-minor-h: 100%;
+  --r-major: #6a6a6a; --r-major-w: 1px; --r-major-h: 100%; --r-every: 5;
+  --r-thumb: #e6e6e6; --r-thumb-w: 3px; --r-thumb-h: var(--h);
+  --r-fill: #e6e6e6; --r-fill-a: 0%;
+  --p: 0%; /* the slider's position, set by the page */
+  display: block; width: 100%; height: var(--r-h); margin: 0; padding: 0; border: var(--r-border); appearance: none; -webkit-appearance: none; cursor: ew-resize; background:
+  repeating-linear-gradient(90deg, var(--r-major) 0 var(--r-major-w), transparent var(--r-major-w) calc((100% - 3px) / 39 * var(--r-every))) 1px var(--r-y) / calc(100% - 2px) var(--r-major-h) no-repeat,
+  repeating-linear-gradient(90deg, var(--r-minor) 0 var(--r-minor-w), transparent var(--r-minor-w) calc((100% - 3px) / 39)) 1px var(--r-y) / calc(100% - 2px) var(--r-minor-h) no-repeat,
+  linear-gradient(90deg, color-mix(in srgb, var(--r-fill) var(--r-fill-a), transparent) var(--p), transparent var(--p)) 0 0 / 100% 100% no-repeat,
+  var(--r-bg); }
+.br-ruler::-webkit-slider-runnable-track { height: 100%; background: transparent; }
+.br-ruler::-moz-range-track { height: 100%; background: transparent; }
+.br-ruler::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--r-thumb-w); height: var(--r-thumb-h); margin-top: calc((var(--r-h) - var(--r-thumb-h)) / 2); background: var(--r-thumb); border: 0; border-radius: 0; }
+.br-ruler::-moz-range-thumb { width: var(--r-thumb-w); height: var(--r-thumb-h); background: var(--r-thumb); border: 0; border-radius: 0; }
 
 .br-treat > button { flex: 1; padding: 0; color: var(--mid); }
 
@@ -165,6 +175,9 @@
 /* ---------- debug panel for the panel tokens */
 .br-debug { position: absolute; top: 16px; right: 16px; z-index: 4; width: 260px; display: none; padding: 12px; background: rgba(14, 14, 14, 0.96); border: 1px solid var(--line-2); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); font-size: 11px; color: var(--mid); }
 .br.show-debug .br-debug { display: grid; gap: 10px; }
+.br-debug[data-br-debug="slider"] { right: auto; left: 16px; max-height: calc(100% - 120px); overflow-y: auto; }
+.br-debug[data-br-debug="panel"] { max-height: calc(100% - 120px); overflow-y: auto; }
+.br-debug input[type="color"] { width: 28px; height: 20px; padding: 0; border: 1px solid var(--line-2); background: none; cursor: pointer; }
 .br-debug header { display: flex; justify-content: space-between; align-items: center; color: var(--hi); text-transform: uppercase; letter-spacing: 0.08em; font-size: 10px; }
 .br-debug label { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; }
 .br-debug label output { color: var(--hi); font-variant-numeric: tabular-nums; }
