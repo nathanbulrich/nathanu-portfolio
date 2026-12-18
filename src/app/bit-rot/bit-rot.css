@@ -121,12 +121,15 @@
   --r-h: var(--h); --r-bg: transparent; --r-border: 0px solid transparent;
   --r-minor: #2f2f2f; --r-minor-w: 1px; --r-minor-h: 100%;
   --r-major: #6a6a6a; --r-major-w: 1px; --r-major-h: 100%; --r-every: 5;
+  --r-n: 39; /* tick count: evenly spaced, first and last one gap in from the edges */
   --r-thumb: #e6e6e6; --r-thumb-w: 3px; --r-thumb-h: var(--h);
   --r-fill: #e6e6e6; --r-fill-a: 0%;
   --p: 0%; /* the slider's position, set by the page */
   display: block; width: 100%; height: var(--r-h); margin: 0; padding: 0; border: var(--r-border); appearance: none; -webkit-appearance: none; cursor: ew-resize; background:
-  repeating-linear-gradient(90deg, var(--r-major) 0 var(--r-major-w), transparent var(--r-major-w) calc((100% - 3px) / 39 * var(--r-every))) 1px 50% / calc(100% - 2px) var(--r-major-h) no-repeat,
-  repeating-linear-gradient(90deg, var(--r-minor) 0 var(--r-minor-w), transparent var(--r-minor-w) calc((100% - 3px) / 39)) 1px 50% / calc(100% - 2px) var(--r-minor-h) no-repeat,
+  repeating-linear-gradient(90deg, transparent 0 calc(100% / (var(--r-n) + 0.5) * var(--r-every) - var(--r-major-w)), var(--r-major) 0 calc(100% / (var(--r-n) + 0.5) * var(--r-every)))
+    calc(var(--r-major-w) / 2) 50% / calc(100% * (var(--r-n) + 0.5) / (var(--r-n) + 1)) var(--r-major-h) no-repeat,
+  repeating-linear-gradient(90deg, transparent 0 calc(100% / (var(--r-n) + 0.5) - var(--r-minor-w)), var(--r-minor) 0 calc(100% / (var(--r-n) + 0.5)))
+    calc(var(--r-minor-w) / 2) 50% / calc(100% * (var(--r-n) + 0.5) / (var(--r-n) + 1)) var(--r-minor-h) no-repeat,
   linear-gradient(90deg, color-mix(in srgb, var(--r-fill) var(--r-fill-a), transparent) var(--p), transparent var(--p)) 0 0 / 100% 100% no-repeat,
   var(--r-bg); }
 .br-ruler::-webkit-slider-runnable-track { height: 100%; background: transparent; }

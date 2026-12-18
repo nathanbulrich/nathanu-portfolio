@@ -32,6 +32,7 @@ export const GROUPS: Group[] = [
       { k: "--r-h", label: "Height", v: "44", min: 8, max: 72, step: 1, unit: "px" },
       { k: "--r-bg", label: "Background", v: "transparent", options: [["transparent", "None"], ["var(--field)", "Field #111"], ["var(--panel)", "Panel #0c0c0c"]] },
       { k: "--r-border", label: "Border", v: "0px solid transparent", options: [["0px solid transparent", "None"], ["1px solid var(--line-2)", "Hairline"], ["1px solid var(--dim)", "Dim line"]] },
+      { k: "--r-n", label: "Tick count", v: "39", min: 0, max: 80, step: 1, unit: "" },
       { k: "--r-minor", label: "Minor tick colour", v: "#2f2f2f", color: true },
       { k: "--r-minor-w", label: "Minor tick width", v: "1", min: 1, max: 6, step: 1, unit: "px" },
       { k: "--r-minor-h", label: "Minor tick length", v: "100", min: 0, max: 100, step: 1, unit: "%" },
