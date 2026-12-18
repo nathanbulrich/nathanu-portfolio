@@ -48,8 +48,8 @@ export function SitePreview({ site }: Props) {
     {
       enabled: true,
       swing: {
-        amount: [5, 0, 30, 0.5],
-        max: [14, 0, 45, 1],
+        amount: [7, 0, 30, 0.5],
+        max: [10, 0, 45, 1],
         invert: false,
       },
       depth: {
@@ -60,14 +60,14 @@ export function SitePreview({ site }: Props) {
       },
       momentum: {
         smoothing: [0.6, 0, 0.95, 0.05],
-        decay: [70, 10, 400, 5],
+        decay: [50, 10, 400, 5],
       },
       spring: { type: "spring", visualDuration: 0.45, bounce: 0.55 },
       inertia: {
-        x: [2, 0, 4, 0.05],
-        y: [2, 0, 4, 0.05],
-        max: [320, 0, 800, 10],
-        spring: { type: "spring", visualDuration: 0.9, bounce: 0.75 },
+        x: [1.2, 0, 4, 0.05],
+        y: [1.2, 0, 4, 0.05],
+        max: [610, 0, 800, 10],
+        spring: { type: "spring", visualDuration: 0.2, bounce: 0.15 },
       },
       pivot: { type: "anchor", default: "center" },
       angle: { type: "monitor", read: () => liveAngle.current, min: -30, max: 30, unit: "°" },
