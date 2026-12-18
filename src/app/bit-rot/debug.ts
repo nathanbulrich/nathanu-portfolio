@@ -1,12 +1,11 @@
-// Debug boxes that edit design tokens live: "Panel tokens" (field height, gaps, label type)
-// and "Pixel slider" (every part of the pixel-size ruler). Values are written as CSS
+// A debug box that edits the panel's design tokens live (field height, gaps, label type). Values are written as CSS
 // variables, remembered in this browser, and copied as CSS to paste back into bit-rot.css.
 // Shown with ?debug or #debug in the address, or toggled with the ` key.
 
 type Ctl =
   | { k: string; label: string; v: string; min: number; max: number; step: number; unit: string }
   | { k: string; label: string; v: string; options: [string, string][] }
-  | { k: string; label: string; v: string; color: true };
+  | { k: string; label: string; v: string; color: true }; // colour pickers, for future token groups
 
 type Group = { id: string; title: string; target: string; controls: Ctl[] };
 
@@ -25,26 +24,6 @@ export const GROUPS: Group[] = [
       { k: "--lweight", label: "Label weight", v: "400", options: [["400", "Regular"], ["700", "Bold"]] },
       { k: "--lstyle", label: "Label style", v: "normal", options: [["normal", "Upright"], ["italic", "Oblique"]] },
       { k: "--lcolor", label: "Label colour", v: "dim", options: [["dim", "Dim #6a6a6a"], ["mid", "Mid #9b9b9b"], ["hi", "Bright #e6e6e6"]] },
-    ],
-  },
-  {
-    id: "slider", title: "Pixel slider", target: ".br-ruler", controls: [
-      { k: "--r-h", label: "Height", v: "44", min: 8, max: 72, step: 1, unit: "px" },
-      { k: "--r-bg", label: "Background", v: "transparent", options: [["transparent", "None"], ["var(--field)", "Field #111"], ["var(--panel)", "Panel #0c0c0c"]] },
-      { k: "--r-border", label: "Border", v: "0px solid transparent", options: [["0px solid transparent", "None"], ["1px solid var(--line-2)", "Hairline"], ["1px solid var(--dim)", "Dim line"]] },
-      { k: "--r-n", label: "Pixel steps (max px, one tick each)", v: "36", min: 2, max: 60, step: 1, unit: "" },
-      { k: "--r-minor", label: "Minor tick colour", v: "#2f2f2f", color: true },
-      { k: "--r-minor-w", label: "Minor tick width", v: "1", min: 1, max: 6, step: 1, unit: "px" },
-      { k: "--r-minor-h", label: "Minor tick length", v: "100", min: 0, max: 100, step: 1, unit: "%" },
-      { k: "--r-every", label: "Major tick every", v: "5", options: [["2", "2 px"], ["4", "4 px"], ["5", "5 px"], ["8", "8 px"], ["10", "10 px"], ["40", "Never"]] },
-      { k: "--r-major", label: "Major tick colour", v: "#6a6a6a", color: true },
-      { k: "--r-major-w", label: "Major tick width", v: "1", min: 1, max: 6, step: 1, unit: "px" },
-      { k: "--r-major-h", label: "Major tick length", v: "100", min: 0, max: 100, step: 1, unit: "%" },
-      { k: "--r-thumb", label: "Thumb colour", v: "#e6e6e6", color: true },
-      { k: "--r-thumb-w", label: "Thumb width", v: "3", min: 1, max: 24, step: 1, unit: "px" },
-      { k: "--r-thumb-h", label: "Thumb height", v: "44", min: 2, max: 72, step: 1, unit: "px" },
-      { k: "--r-fill", label: "Fill colour (left of thumb)", v: "#e6e6e6", color: true },
-      { k: "--r-fill-a", label: "Fill opacity", v: "0", min: 0, max: 100, step: 1, unit: "%" },
     ],
   },
 ];
@@ -67,10 +46,6 @@ function mountGroup(root: HTMLElement, g: Group): () => void {
   const pre = box.querySelector("pre")!;
   const apply = () => {
     for (const c of g.controls) target.style.setProperty(c.k, cssValue(c, val(c)));
-    if (g.id === "slider" && target instanceof HTMLInputElement) {
-      const n = val(g.controls.find((c) => c.k === "--r-n")!);
-      if (target.max !== n) { target.max = n; target.dispatchEvent(new Event("input", { bubbles: true })); }
-    }
     try { localStorage.setItem(key, JSON.stringify(vals)); } catch {}
     pre.textContent = g.controls.map((c) => `${c.k}: ${cssValue(c, val(c))};`).join("\n");
   };

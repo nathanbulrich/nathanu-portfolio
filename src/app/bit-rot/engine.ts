@@ -621,8 +621,8 @@ export function mount(root: HTMLElement): () => void {
     setT("stylev", S.style[0].toUpperCase() + S.style.slice(1));
     root.style.setProperty("--paper", S.paper);
   }
-  // The slider's max is the number of pixel steps, one tick each (the debug box can change it)
-  const maxCell = () => Math.max(2, +q<HTMLInputElement>("cell").max || 36);
+  // The slider's max is the number of pixel steps, one tick each (--r-n in bit-rot.css)
+  const maxCell = () => Math.max(2, +q<HTMLInputElement>("cell").max || 24);
   function setCell(v: number) {
     S.cell = Math.max(1, Math.min(maxCell(), Math.round(v)));
     save(); syncUI(); refresh();

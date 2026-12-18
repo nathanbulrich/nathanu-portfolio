@@ -115,17 +115,17 @@
 .br-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
 .br-l b span { font-variant-numeric: tabular-nums; }
-/* the pixel-size slider is a full-height ruler: a tick every pixel, a longer one every five */
+/* the pixel-size slider: one tick per pixel step, evenly inset, the thumb landing on each tick */
 .br-ruler {
-  /* slider tokens: the "Pixel slider" debug box edits these live */
-  --r-h: var(--h); --r-bg: transparent; --r-border: 0px solid transparent;
-  --r-minor: #2f2f2f; --r-minor-w: 1px; --r-minor-h: 100%;
-  --r-major: #6a6a6a; --r-major-w: 1px; --r-major-h: 100%; --r-every: 5;
-  --r-n: 36; /* pixel steps = tick count = the slider's max; ticks sit one gap in from each edge */
-  --r-thumb: #e6e6e6; --r-thumb-w: 3px; --r-thumb-h: var(--h);
+  /* slider tokens */
+  --r-h: 44px; --r-bg: var(--field); --r-border: 1px solid var(--line-2);
+  --r-minor: #2f2f2f; --r-minor-w: 1px; --r-minor-h: 55%;
+  --r-major: #6a6a6a; --r-major-w: 1px; --r-major-h: 54%; --r-every: 40;
+  --r-n: 24; /* pixel steps = tick count = the slider's max; ticks sit one gap in from each edge */
+  --r-thumb: #e6e6e6; --r-thumb-w: 3px; --r-thumb-h: 28px;
   --r-fill: #e6e6e6; --r-fill-a: 0%;
   --p: 0%; /* the slider's position, set by the page */
-  display: block; width: 100%; height: var(--r-h); margin: 0; padding: 0 max(0px, calc(100% / (var(--r-n) + 1) - var(--r-thumb-w) / 2)); border: var(--r-border); box-sizing: border-box; appearance: none; -webkit-appearance: none; cursor: ew-resize; background:
+  display: block; width: 100%; height: var(--r-h); margin: 0; padding: 0 max(0px, calc((100% - 2px) / (var(--r-n) + 1) - var(--r-thumb-w) / 2)); /* 2px = the border, both sides */ border: var(--r-border); box-sizing: border-box; appearance: none; -webkit-appearance: none; cursor: ew-resize; background:
   repeating-linear-gradient(90deg, transparent 0 calc(100% / (var(--r-n) + 0.5) * var(--r-every) - var(--r-major-w)), var(--r-major) 0 calc(100% / (var(--r-n) + 0.5) * var(--r-every)))
     calc(var(--r-major-w) / 2) 50% / calc(100% * (var(--r-n) + 0.5) / (var(--r-n) + 1)) var(--r-major-h) no-repeat,
   repeating-linear-gradient(90deg, transparent 0 calc(100% / (var(--r-n) + 0.5) - var(--r-minor-w)), var(--r-minor) 0 calc(100% / (var(--r-n) + 0.5)))
@@ -134,7 +134,7 @@
   var(--r-bg); }
 .br-ruler::-webkit-slider-runnable-track { height: 100%; background: transparent; }
 .br-ruler::-moz-range-track { height: 100%; background: transparent; }
-.br-ruler::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--r-thumb-w); height: var(--r-thumb-h); margin-top: calc((var(--r-h) - var(--r-thumb-h)) / 2); background: var(--r-thumb); border: 0; border-radius: 0; }
+.br-ruler::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--r-thumb-w); height: var(--r-thumb-h); margin-top: calc((var(--r-h) - 2px - var(--r-thumb-h)) / 2); background: var(--r-thumb); border: 0; border-radius: 0; }
 .br-ruler::-moz-range-thumb { width: var(--r-thumb-w); height: var(--r-thumb-h); background: var(--r-thumb); border: 0; border-radius: 0; }
 
 .br-treat > button { flex: 1; padding: 0; color: var(--mid); }
@@ -178,7 +178,6 @@
 /* ---------- debug panel for the panel tokens */
 .br-debug { position: absolute; top: 16px; right: 16px; z-index: 4; width: 260px; display: none; padding: 12px; background: rgba(14, 14, 14, 0.96); border: 1px solid var(--line-2); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); font-size: 11px; color: var(--mid); }
 .br.show-debug .br-debug { display: grid; gap: 10px; }
-.br-debug[data-br-debug="slider"] { right: auto; left: 16px; max-height: calc(100% - 120px); overflow-y: auto; }
 .br-debug[data-br-debug="panel"] { max-height: calc(100% - 120px); overflow-y: auto; }
 .br-debug input[type="color"] { width: 28px; height: 20px; padding: 0; border: 1px solid var(--line-2); background: none; cursor: pointer; }
 .br-debug header { display: flex; justify-content: space-between; align-items: center; color: var(--hi); text-transform: uppercase; letter-spacing: 0.08em; font-size: 10px; }

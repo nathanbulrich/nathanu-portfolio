@@ -96,7 +96,7 @@ export default function BitRot() {
             <button className="br-btn br-done" data-br="done">Done</button>
           </div>
         </div>
-        {[["panel", "Panel tokens"], ["slider", "Pixel slider"]].map(([id, title]) => (
+        {[["panel", "Panel tokens"]].map(([id, title]) => (
           <div className="br-debug" data-br-debug={id} key={id}>
             <header><span>{title}</span><button data-close="" aria-label={`Hide ${title}`}>✕</button></header>
             <div data-list="" style={{ display: "grid", gap: 10 }} />
@@ -134,7 +134,7 @@ export default function BitRot() {
           <h2>Raster</h2>
           <div className="br-f">
             <span className="br-l">Pixel size <b><span data-br="cellv">04</span> px</b></span>
-            <input data-br="cell" type="range" min={1} max={36} step={1} aria-label="Pixel size" className="br-ruler" />
+            <input data-br="cell" type="range" min={1} max={24} step={1} aria-label="Pixel size" className="br-ruler" />
           </div>
           <div className="br-f">
             <span className="br-l">Treatment <b data-br="stylev">Square</b></span>
