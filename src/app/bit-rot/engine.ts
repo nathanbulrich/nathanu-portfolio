@@ -42,6 +42,9 @@ export const FONTS: Font[] = [
 export const GOOGLE_FONTS_HREF =
   "https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=UnifrakturCook:wght@700&family=Grenze+Gotisch:wght@700&family=Pirata+One&family=Jacquarda+Bastarda+9&family=Jacquard+24&family=Bodoni+Moda:ital,wght@0,800;1,800&family=Abril+Fatface&family=Instrument+Serif:ital@1&family=Fraunces:wght@900&family=Playfair+Display:ital,wght@1,900&family=Big+Shoulders+Display:wght@900&family=Archivo+Black&family=Anton&family=Syne:wght@800&family=Monoton&family=Bungee+Shade&family=Cinzel+Decorative:wght@900&family=Space+Mono:wght@700&family=Pinyon+Script&family=Rubik+Mono+One&family=Silkscreen&family=Pixelify+Sans:wght@700&display=swap";
 
+// Google families offered in the typeface search; the full catalogue replaces this when it can be fetched
+const GOOGLE: string[] = ["Inter", "Roboto", "Open Sans", "Lato", "Montserrat", "Poppins", "Raleway", "Oswald", "Merriweather", "Nunito", "Work Sans", "Rubik", "DM Sans", "DM Serif Display", "Space Grotesk", "IBM Plex Sans", "IBM Plex Mono", "IBM Plex Serif", "JetBrains Mono", "Fira Code", "Source Serif 4", "Libre Baskerville", "Libre Caslon Text", "EB Garamond", "Cormorant Garamond", "Crimson Pro", "Lora", "Spectral", "Newsreader", "Young Serif", "Gloock", "Bebas Neue", "Archivo", "Archivo Narrow", "Barlow Condensed", "Familjen Grotesk", "Schibsted Grotesk", "Manrope", "Sora", "Outfit", "Lexend", "Unbounded", "Krona One", "Michroma", "Orbitron", "Audiowide", "Major Mono Display", "VT323", "Press Start 2P", "Tiny5", "Micro 5", "Jersey 10", "Jersey 25", "Sixtyfour", "Workbench", "Doto", "Handjet", "DotGothic16", "Kode Mono", "Sometype Mono", "Jacquard 12", "Bungee", "Bungee Hairline", "Bungee Outline", "Rubik Glitch", "Rubik Wet Paint", "Rubik Burned", "Nabla", "Climate Crisis", "Zen Dots", "Righteous", "Black Ops One", "Staatliches", "Alfa Slab One", "Ultra", "Chivo", "Chivo Mono", "Syne Mono", "Martian Mono", "Red Hat Mono", "Azeret Mono", "Xanh Mono", "Cutive Mono", "Courier Prime", "Special Elite", "Old Standard TT", "Cinzel", "Italiana", "Rozha One", "Yeseva One", "Lobster", "Pacifico", "Great Vibes", "Dancing Script", "Caveat", "Permanent Marker", "Rock Salt", "Shadows Into Light", "Homemade Apple", "Mrs Saint Delafield", "Monsieur La Doulaise", "Italianno", "MedievalSharp", "Almendra", "Metamorphous", "New Rocker", "Fruktur", "Eagle Lake", "Germania One", "Texturina", "Grenze", "Macondo", "Creepster", "Nosifer", "Butcherman", "Eater", "Frijole", "Fascinate", "Faster One", "Train One", "Rampart One", "Dela Gothic One", "Reggae One", "Hachi Maru Pop", "Kaisei Decol", "Shippori Mincho", "Zen Old Mincho", "Noto Serif JP", "Noto Sans", "Noto Serif Display", "Instrument Sans", "Geist", "Geist Mono", "Funnel Display", "Bricolage Grotesque", "Hanken Grotesk", "Host Grotesk", "Onest", "Figtree", "Plus Jakarta Sans", "Epilogue", "Stardos Stencil", "Saira Stencil One", "Allerta Stencil", "Gruppo", "Monofett", "Libre Barcode 39", "Libre Barcode 128 Text", "Kablammo", "Sedan"];
+
 export const TREATMENTS = ["square", "stitch", "dot", "halftone", "dither", "scan"] as const;
 type Treatment = (typeof TREATMENTS)[number];
 
@@ -593,16 +596,15 @@ export function mount(root: HTMLElement): () => void {
   }, true);
 
   // ---------- controls
-  const sel = q<HTMLSelectElement>("font");
-  const msg = (s: string) => {
-    const m = q("msg");
+  const sel = q<HTMLInputElement>("font"), flist = q("fontList");
+  const msg = (s: string, k = "msg") => {
+    const m = q(k);
     m.textContent = s;
     window.clearTimeout(Number(m.dataset.t || 0));
     m.dataset.t = String(window.setTimeout(() => { m.textContent = ""; }, 3500));
   };
   function fillFonts() {
-    sel.replaceChildren(...fonts.map((f, i) => { const o = document.createElement("option"); o.value = String(i); o.textContent = f.l; return o; }));
-    sel.value = String(fontIdx);
+    sel.value = fonts[fontIdx]?.l || "";
   }
   function syncUI() {
     q<HTMLInputElement>("word").value = S.text;
@@ -626,7 +628,73 @@ export function mount(root: HTMLElement): () => void {
     S.text = (e.target as HTMLInputElement).value; save();
     clearTimeout(tt0); tt0 = window.setTimeout(build, 100);
   });
-  on(sel, "change", () => { fontIdx = +sel.value; S.font = fonts[fontIdx].l; save(); build(); });
+  // Typeface search: loaded faces first, then Google families, loaded on pick
+  type Opt = { l: string; i?: number; g?: boolean };
+  let gAll = GOOGLE.slice(), fq = false, fhi = 0, fitems: Opt[] = [];
+  fetch("https://fonts.google.com/metadata/fonts").then((r) => r.text()).then((tx) => {
+    const j = JSON.parse(tx.replace(/^\)\]\}'/, ""));
+    const n: string[] = (j.familyMetadataList || []).map((f: { family?: string }) => f.family).filter(Boolean);
+    if (n.length > 100) gAll = n;
+  }).catch(() => {});
+  function fopts(): Opt[] {
+    const s = fq ? sel.value.trim().toLowerCase() : "";
+    const have = new Set(fonts.map((f) => f.fam));
+    let all: Opt[] = (fonts.map((f, i) => ({ l: f.l, i })) as Opt[]).concat(gAll.filter((n) => !have.has(n)).map((n) => ({ l: n, g: true })));
+    if (s) {
+      all = all.filter((o) => o.l.toLowerCase().includes(s));
+      all.sort((a, b) => Number(b.l.toLowerCase().startsWith(s)) - Number(a.l.toLowerCase().startsWith(s)));
+      if (!all.some((o) => o.l.toLowerCase() === s)) all.push({ l: sel.value.trim(), g: true });
+    }
+    return all.slice(0, 300);
+  }
+  function fmark() {
+    [...flist.children].forEach((li, k) => li.setAttribute("aria-selected", String(k === fhi)));
+    const li = flist.children[fhi] as HTMLElement | undefined;
+    if (!li) return;
+    sel.setAttribute("aria-activedescendant", li.id);
+    if (li.offsetTop < flist.scrollTop) flist.scrollTop = li.offsetTop;
+    else if (li.offsetTop + li.offsetHeight > flist.scrollTop + flist.clientHeight) flist.scrollTop = li.offsetTop + li.offsetHeight - flist.clientHeight;
+  }
+  function fopen() {
+    fitems = fopts();
+    fhi = fq ? 0 : Math.max(0, fitems.findIndex((o) => o.i === fontIdx));
+    flist.replaceChildren(...fitems.map((o, k) => {
+      const li = document.createElement("li");
+      li.setAttribute("role", "option");
+      li.id = "br-fo-" + k;
+      li.textContent = o.l;
+      if (o.g) { const tg = document.createElement("i"); tg.textContent = "Google"; li.append(tg); }
+      li.addEventListener("pointerdown", (ev) => { ev.preventDefault(); fpick(o); });
+      return li;
+    }));
+    flist.hidden = !fitems.length;
+    sel.setAttribute("aria-expanded", String(!flist.hidden));
+    fmark();
+  }
+  function fclose() {
+    flist.hidden = true;
+    sel.setAttribute("aria-expanded", "false");
+    sel.removeAttribute("aria-activedescendant");
+    fq = false;
+  }
+  function fpick(o: Opt) {
+    fclose();
+    sel.blur();
+    if (o.i !== undefined) { fontIdx = o.i; S.font = fonts[o.i].l; save(); fillFonts(); build(); }
+    else pickGoogle(o.l);
+  }
+  on(sel, "focus", () => { fq = false; sel.select(); fopen(); });
+  on(sel, "input", () => { fq = true; fopen(); });
+  on(sel, "blur", () => { fclose(); fillFonts(); });
+  on(sel, "keydown", (e: KeyboardEvent) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (flist.hidden) return fopen();
+      fhi = Math.max(0, Math.min(fitems.length - 1, fhi + (e.key === "ArrowDown" ? 1 : -1)));
+      fmark();
+    } else if (e.key === "Enter") { e.preventDefault(); if (fitems[fhi]) fpick(fitems[fhi]); }
+    else if (e.key === "Escape") { e.preventDefault(); sel.blur(); }
+  });
   on(q("cell"), "input", (e: Event) => setCell(+(e.target as HTMLInputElement).value));
   qa("[data-style]").forEach((b) => on(b, "click", () => { S.style = b.dataset.style as Treatment; save(); syncUI(); refresh(); }));
   on(q("ink"), "input", (e: Event) => { S.ink = (e.target as HTMLInputElement).value; save(); syncUI(); build(); });
@@ -645,16 +713,16 @@ export function mount(root: HTMLElement): () => void {
       document.head.appendChild(l);
     });
   }
-  on(q("gload"), "click", async () => {
-    const name = q<HTMLInputElement>("gname").value.trim();
-    if (!name) return;
-    msg(`Loading ${name}…`);
-    if (!(await addGoogle(name))) { msg(`No Google Font named “${name}”`); return; }
+  async function pickGoogle(name: string) {
+    const had = fonts.findIndex((f) => f.fam === name);
+    if (had >= 0) { fontIdx = had; S.font = fonts[had].l; save(); fillFonts(); build(); return; }
+    msg(`Loading ${name}…`, "fmsg");
+    sel.value = name;
+    if (!(await addGoogle(name))) { msg(`No Google Font named “${name}”`, "fmsg"); fillFonts(); return; }
     if (!S.g.includes(name)) S.g.push(name);
     fonts.push({ l: name, fam: name, w: 400, s: "normal" });
-    fontIdx = fonts.length - 1; S.font = name; save(); fillFonts(); build(); msg(`${name} loaded`);
-  });
-  on(q("gname"), "keydown", (e: KeyboardEvent) => { if (e.key === "Enter") q("gload").click(); });
+    fontIdx = fonts.length - 1; S.font = name; save(); fillFonts(); build(); msg(`${name} loaded`, "fmsg");
+  }
   let up = 0;
   on(q("upload"), "change", async (e: Event) => {
     const input = e.target as HTMLInputElement, file = input.files?.[0];

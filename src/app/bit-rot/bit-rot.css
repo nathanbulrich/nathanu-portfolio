@@ -91,9 +91,16 @@
 .br-c { display: flex; align-items: center; padding: 0 10px; outline: none; }
 .br-c:hover, .br-g:hover { border-color: #3a3a3a; }
 .br-c:focus, .br-c:focus-within, .br-g:focus-within { border-color: var(--dim); }
-.br select.br-c { appearance: none; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--mid) 50%), linear-gradient(135deg, var(--mid) 50%, transparent 50%); background-position: calc(100% - 15px) 50%, calc(100% - 11px) 50%; background-size: 4px 4px; background-repeat: no-repeat; padding-right: 28px; }
+.br input.br-search { cursor: text; }
+.br select.br-c, .br .br-search { appearance: none; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--mid) 50%), linear-gradient(135deg, var(--mid) 50%, transparent 50%); background-position: calc(100% - 15px) 50%, calc(100% - 11px) 50%; background-size: 4px 4px; background-repeat: no-repeat; padding-right: 28px; }
 .br input::placeholder { color: #4d4d4d; }
 
+.br-pick { position: relative; }
+.br-list { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 5; margin: 0; padding: 4px 0; list-style: none; max-height: 300px; overflow-y: auto; background: var(--field); border: 1px solid var(--line-2); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+.br-list[hidden] { display: none; }
+.br-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 32px; padding: 0 10px; color: var(--mid); font-size: 13px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.br-list li[aria-selected="true"] { background: #1a1a1a; color: var(--hi); }
+.br-list li i { flex: none; font-style: normal; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); }
 .br-g { display: flex; align-items: stretch; }
 .br-g > * { min-width: 0; height: 100%; margin: 0; border: 0; border-left: 1px solid var(--line-2); border-radius: 0; background: transparent; color: var(--hi); }
 .br-g > *:first-child { border-left: 0; }

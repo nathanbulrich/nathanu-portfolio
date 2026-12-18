@@ -113,16 +113,11 @@ export default function BitRot() {
             <span className="br-l">Text</span>
             <input className="br-c" data-br="word" type="text" maxLength={40} autoComplete="off" spellCheck={false} />
           </label>
-          <label className="br-f">
-            <span className="br-l">Typeface</span>
-            <select className="br-c" data-br="font" />
-          </label>
-          <div className="br-f">
-            <span className="br-l">Google Font</span>
-            <div className="br-g">
-              <input data-br="gname" type="text" placeholder="Font name" autoComplete="off" aria-label="Google Font name" />
-              <button data-br="gload">Load</button>
-            </div>
+          <div className="br-f br-pick">
+            <label className="br-l" htmlFor="br-font">Typeface</label>
+            <input className="br-c br-search" id="br-font" data-br="font" type="text" role="combobox" aria-expanded="false" aria-controls="br-font-list" aria-autocomplete="list" placeholder="Search typefaces" autoComplete="off" spellCheck={false} />
+            <ul className="br-list" id="br-font-list" data-br="fontList" role="listbox" hidden />
+            <p className="br-msg" data-br="fmsg" role="status" />
           </div>
           <div className="br-f">
             <span className="br-l">Upload</span>
