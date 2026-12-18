@@ -9,7 +9,10 @@ type Rect = { x0: number; y0: number; x1: number; y1: number };
 type Cell = { x: number; y: number; i: number };
 type Tool = "b" | "e" | "v";
 // keep = what was under the selection left in place (duplicate), cut = the selection cleared (move)
-type Float = { px: [number, number][]; keep: Map<number, number>; cut: Map<number, number>; copy: boolean; x: number; y: number; w: number; h: number };
+// Edits are drawn into the type itself, in units of the type's size around its centre, so they hold at
+// every pixel size, treatment and window size, and show in the rendered type too.
+type Op = { t: "p"; v: number; x: number; y: number; w: number; h: number } | { t: "m"; x: number; y: number; w: number; h: number; dx: number; dy: number; c: boolean };
+type Float = { base: Op[]; r: Rect; copy: boolean; x: number; y: number; w: number; h: number };
 type Drag = { mode: "marquee"; sx: number; sy: number; moved?: boolean } | { mode: "move"; sx: number; sy: number; ox: number; oy: number; lifted: boolean };
 
 export const FONTS: Font[] = [
@@ -57,7 +60,7 @@ const GRID = "#2a2a2a"; // neutral grey grid lines, whatever the ink or paper
 const DEFAULTS = { text: "bit rot", font: "UnifrakturMaguntia", cell: 4, style: "square" as Treatment, ink: "#ff3b1f", paper: "#0a0a0a", g: [] as string[] };
 type State = typeof DEFAULTS;
 const KEY = "bitrot:v2";
-const EDIT_KEY = "bitrot:v2:edits";
+const EDIT_KEY = "bitrot:v3:edits";
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const TIP: Record<Tool, string> = {
@@ -150,6 +153,34 @@ export function mount(root: HTMLElement): () => void {
     const y = (h - (n.actualBoundingBoxAscent + n.actualBoundingBoxDescent)) / 2 + n.actualBoundingBoxAscent;
     c.fillStyle = ink;
     c.fillText(txt, x, y);
+    pk = px / 100;
+  }
+  // Plate units: the type's size / 100, measured from the canvas centre
+  let pk = 1;
+  const toU = (X: number, Y: number): [number, number] => [(X - W / 2) / pk, (Y - H / 2) / pk];
+  const toX = (u: number) => W / 2 + u * pk, toY = (u: number) => H / 2 + u * pk;
+  function apply(c: CanvasRenderingContext2D, o: Op) {
+    const x = toX(o.x), y = toY(o.y), w = o.w * pk, h = o.h * pk;
+    c.save();
+    if (o.t === "p") {
+      c.globalCompositeOperation = o.v ? "source-over" : "destination-out";
+      c.fillStyle = S.ink;
+      c.fillRect(x, y, w, h);
+    } else {
+      const sx = Math.round(x), sy = Math.round(y), sw = Math.max(1, Math.round(w)), sh = Math.max(1, Math.round(h));
+      const tmp = mk(sw, sh);
+      ctx(tmp).drawImage(c.canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+      if (!o.c) c.clearRect(sx, sy, sw, sh);
+      c.drawImage(tmp, Math.round(sx + o.dx * pk), Math.round(sy + o.dy * pk));
+    }
+    c.restore();
+  }
+  function plate() {
+    const f = fonts[fontIdx] || fonts[0];
+    src = mk(W, H);
+    const c = ctx(src);
+    textPlate(c, W, H, f, S.text.trim() || " ", S.ink);
+    for (const o of ops) apply(c, o);
   }
 
   async function build() {
@@ -161,14 +192,13 @@ export function mount(root: HTMLElement): () => void {
     H = Math.round(cv.clientHeight * dpr);
     cv.width = W;
     cv.height = H;
-    src = mk(W, H);
-    textPlate(ctx(src), W, H, f, txt, S.ink);
+    syncEdits();
+    plate();
     refresh();
   }
 
   function refresh() {
     cache.clear(); covs.clear(); lit.clear();
-    syncEdits();
     bitmap(bc());
     meta();
     shown = -1;
@@ -220,28 +250,11 @@ export function mount(root: HTMLElement): () => void {
     return r;
   }
 
-  // Pixel edits live on the base grid; finer sizes inherit them, so they carry through the resolve
-  let edits = new Map<number, number>(), hist: Map<number, number>[] = [], redo: Map<number, number>[] = [];
+  // Edits: an ordered list of paint and move operations replayed onto the type (see Op)
+  let ops: Op[] = [], hist: Op[][] = [], redo: Op[][] = [];
   let stroke: Set<number> | null = null, paintVal = 1, editing = false, edSig = "", tool: Tool = "b";
   let selR: Rect | null = null, float: Float | null = null, drag: Drag | null = null;
-
-  function eff(cell: number): Cov {
-    const c = cover(cell);
-    if (!edits.size) return c;
-    const b = bc(), bgw = Math.ceil(W / b), a = c.a.slice();
-    if (cell === b) {
-      for (const [i, v] of edits) a[i] = v;
-      return { gw: c.gw, gh: c.gh, a };
-    }
-    for (let y = 0; y < c.gh; y++) {
-      const by = Math.floor(((y + 0.5) * cell) / b);
-      for (let x = 0; x < c.gw; x++) {
-        const v = edits.get(by * bgw + Math.floor(((x + 0.5) * cell) / b));
-        if (v !== undefined) a[y * c.gw + x] = v;
-      }
-    }
-    return { gw: c.gw, gh: c.gh, a };
-  }
+  const eff = cover;
 
   // One shape per lit cell: r = rect, c = circle, x = cross-stitch
   function cells(cell: number, emit: (k: "r" | "c" | "x", a: number, b: number, w: number, h: number) => void) {
@@ -303,7 +316,7 @@ export function mount(root: HTMLElement): () => void {
 
   // The grid behind the pixels: neutral, one square per pixel, refining and fading with the resolve
   function lines(cell: number, alpha: number) {
-    if (!(S.style === "square" || editing) || alpha <= 0) return;
+    if (!(S.style === "square" || editing) || alpha <= 0 || cell / dpr < 2) return; // at 1px the lines just tint the surface grey
     cx.save();
     cx.globalAlpha = alpha;
     cx.strokeStyle = GRID;
@@ -358,27 +371,28 @@ export function mount(root: HTMLElement): () => void {
     if (!raf) { last = 0; raf = requestAnimationFrame(tick); }
   }
 
-  // ---------- edits, stored per word / face / size / grid in this browser
-  function sig() {
-    const { gw, gh } = gdim();
-    return [S.text, fonts[fontIdx]?.l, S.cell, gw, gh].join("|");
-  }
+  // ---------- edits, stored per word and face in this browser
+  const sig = () => [S.text, fonts[fontIdx]?.l].join("|");
+  type Store = Record<string, { o: Op[]; at: number }>;
+  const readStore = (): Store => { try { const o = JSON.parse(localStorage.getItem(EDIT_KEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch { return {}; } };
   function syncEdits() {
     const g = sig();
     if (g === edSig) return;
-    edSig = g; edits = new Map(); hist = []; redo = []; selR = null; float = null;
-    try {
-      const o = JSON.parse(localStorage.getItem(EDIT_KEY) || "null");
-      if (o && o.sig === g) edits = new Map(o.e);
-    } catch {}
+    edSig = g; ops = []; hist = []; redo = []; selR = null; float = null;
+    const hit = readStore()[g];
+    if (hit && Array.isArray(hit.o)) ops = hit.o;
     edCount();
   }
   function saveEdits() {
-    try { localStorage.setItem(EDIT_KEY, JSON.stringify({ sig: edSig, e: [...edits] })); } catch {}
+    const st = readStore();
+    if (ops.length) st[edSig] = { o: ops, at: Date.now() }; else delete st[edSig];
+    const keys = Object.keys(st).sort((a, b) => st[b].at - st[a].at);
+    for (const k of keys.slice(24)) delete st[k];
+    try { localStorage.setItem(EDIT_KEY, JSON.stringify(st)); } catch {}
   }
   function edCount() {
-    const n = edits.size;
-    const status = selR ? `${selR.x1 - selR.x0 + 1}×${selR.y1 - selR.y0 + 1} selected` : n ? `${n} px edited` : "";
+    const n = ops.length;
+    const status = selR ? `${selR.x1 - selR.x0 + 1}×${selR.y1 - selR.y0 + 1} selected` : n ? "Edited" : "";
     q("tip").textContent = (status ? status + " · " : "") + TIP[tool];
     (q("undo") as HTMLButtonElement).disabled = !hist.length;
     (q("redo") as HTMLButtonElement).disabled = !redo.length;
@@ -390,29 +404,43 @@ export function mount(root: HTMLElement): () => void {
     const x = Math.floor(((e.clientX - r.left) * dpr) / b), y = Math.floor(((e.clientY - r.top) * dpr) / b);
     return x < 0 || y < 0 || x >= gw || y >= gh ? null : { x, y, i: y * gw + x };
   }
-  const isOn = (i: number) => (edits.has(i) ? edits.get(i)! >= THR : (cover(bc()).a[i] || 0) >= THR);
+  const isOn = (i: number) => (cover(bc()).a[i] || 0) >= THR;
+  // A rectangle of base-grid cells, in plate units
+  function cellsOp(r: Rect): { x: number; y: number; w: number; h: number } {
+    const b = bc(), [x, y] = toU(r.x0 * b, r.y0 * b);
+    return { x, y, w: ((r.x1 - r.x0 + 1) * b) / pk, h: ((r.y1 - r.y0 + 1) * b) / pk };
+  }
+  // Replay everything onto a fresh plate (moves, undo); paint strokes draw in place instead
+  function rebuild() { if (!W) return; plate(); covs.clear(); repaint(); }
 
   let pend = 0;
   function repaint() {
     if (pend) return;
     pend = requestAnimationFrame(() => {
-      pend = 0; cache.clear(); lit.clear(); shown = -1;
+      pend = 0; cache.clear(); lit.clear(); shown = -1; warm();
       bitmap(bc()); draw(); meta(); edCount(); showSel();
     });
   }
   // History keeps whole snapshots, so paint, erase, move and delete all undo the same way
-  function snap() { hist.push(new Map(edits)); if (hist.length > 200) hist.shift(); redo = []; }
-  function restore(from: Map<number, number>[], to: Map<number, number>[]) {
+  function snap() { hist.push(ops.slice()); if (hist.length > 200) hist.shift(); redo = []; }
+  function restore(from: Op[][], to: Op[][]) {
     const m = from.pop();
     if (!m) return;
-    to.push(new Map(edits)); edits = m; float = null; selR = null; saveEdits(); repaint();
+    to.push(ops.slice()); ops = m; float = null; selR = null; saveEdits(); rebuild();
   }
   const undo = () => { commit(); restore(hist, redo); };
   const redoIt = () => { commit(); restore(redo, hist); };
 
   function paint(c: Cell | null) {
-    if (!c || !stroke || stroke.has(c.i)) return;
-    stroke.add(c.i); edits.set(c.i, paintVal); repaint();
+    if (!c || !stroke || stroke.has(c.i) || !src) return;
+    stroke.add(c.i);
+    const o: Op = { t: "p", v: paintVal, ...cellsOp({ x0: c.x, y0: c.y, x1: c.x, y1: c.y }) };
+    ops = [...ops, o];
+    apply(ctx(src), o);
+    const b = bc(), base = cover(b);
+    base.a[c.i] = paintVal;
+    for (const k of [...covs.keys()]) if (k !== b) covs.delete(k);
+    repaint();
   }
   function endStroke() {
     if (stroke) { if (!stroke.size) hist.pop(); stroke = null; saveEdits(); edCount(); }
@@ -433,28 +461,19 @@ export function mount(root: HTMLElement): () => void {
       transform: `translate(${selR.x0 * b}px,${selR.y0 * b}px)`,
     });
   }
+  // Lifting keeps the edits from before it; while it floats, the move is one op on top of them
   function lift(copy: boolean) {
     if (float || !selR) return;
     snap();
-    const { gw } = gdim(), px: [number, number][] = [], keep = new Map(edits), cut = new Map(edits);
-    for (let y = selR.y0; y <= selR.y1; y++)
-      for (let x = selR.x0; x <= selR.x1; x++) {
-        const i = y * gw + x;
-        if (isOn(i)) px.push([x - selR.x0, y - selR.y0]);
-        cut.set(i, 0);
-      }
-    float = { px, keep, cut, copy, x: selR.x0, y: selR.y0, w: selR.x1 - selR.x0, h: selR.y1 - selR.y0 };
+    float = { base: ops.slice(), r: { ...selR }, copy, x: selR.x0, y: selR.y0, w: selR.x1 - selR.x0, h: selR.y1 - selR.y0 };
   }
   function place(x: number, y: number) {
     if (!float) return;
-    const { gw, gh } = gdim();
-    float.x = x; float.y = y; edits = new Map(float.copy ? float.keep : float.cut);
-    for (const [dx, dy] of float.px) {
-      const X = x + dx, Y = y + dy;
-      if (X >= 0 && Y >= 0 && X < gw && Y < gh) edits.set(Y * gw + X, 1);
-    }
+    float.x = x; float.y = y;
+    const b = bc(), r = float.r, dx = ((x - r.x0) * b) / pk, dy = ((y - r.y0) * b) / pk;
+    ops = dx || dy || float.copy ? [...float.base, { t: "m", ...cellsOp(r), dx, dy, c: float.copy }] : float.base.slice();
     selR = { x0: x, y0: y, x1: x + float.w, y1: y + float.h };
-    repaint();
+    rebuild();
   }
   function commit() { if (float) { float = null; saveEdits(); } }
   function deselect() { commit(); selR = null; showSel(); edCount(); }
@@ -466,13 +485,9 @@ export function mount(root: HTMLElement): () => void {
   }
   function delSel() {
     if (!selR) return;
-    if (float) { edits = new Map(float.copy ? float.keep : float.cut); float = null; }
-    else {
-      snap();
-      const { gw } = gdim();
-      for (let y = selR.y0; y <= selR.y1; y++) for (let x = selR.x0; x <= selR.x1; x++) edits.set(y * gw + x, 0);
-    }
-    selR = null; saveEdits(); repaint();
+    if (float) { ops = float.copy ? float.base.slice() : [...float.base, { t: "p", v: 0, ...cellsOp(float.r) }]; float = null; }
+    else { snap(); ops = [...ops, { t: "p", v: 0, ...cellsOp(selR) }]; }
+    selR = null; saveEdits(); rebuild();
   }
   function selectAll() {
     commit();
@@ -563,7 +578,7 @@ export function mount(root: HTMLElement): () => void {
   on(q("undo"), "click", undo);
   on(q("redo"), "click", redoIt);
   on(q("done"), "click", () => setEditing(false));
-  on(q("clear"), "click", () => { if (!edits.size) return; commit(); snap(); edits.clear(); selR = null; saveEdits(); repaint(); });
+  on(q("clear"), "click", () => { if (!ops.length) return; commit(); snap(); ops = []; selR = null; saveEdits(); rebuild(); });
   const resolveTo = (v: number) => { if (editing) setEditing(false); go(v); };
   on(q("bitSwitch"), "click", () => resolveTo(target ? 0 : 1));
 
