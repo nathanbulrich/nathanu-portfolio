@@ -48,11 +48,12 @@ type Treatment = (typeof TREATMENTS)[number];
 const MOTION = { dur: 1400, step: 1, floor: 1, hold: 0, fade: 0.12 };
 const THR = 0.5;
 const GAP = 8; // % of a pixel left between squares
+const GRID = "#2a2a2a"; // neutral grey grid lines, whatever the ink or paper
 
-const DEFAULTS = { text: "Bit Rot", font: "UnifrakturMaguntia", cell: 4, style: "square" as Treatment, ink: "#ff3b1f", paper: "#0a0a0a", g: [] as string[] };
+const DEFAULTS = { text: "bit rot", font: "UnifrakturMaguntia", cell: 4, style: "square" as Treatment, ink: "#ff3b1f", paper: "#0a0a0a", g: [] as string[] };
 type State = typeof DEFAULTS;
-const KEY = "bitrot:v1";
-const EDIT_KEY = "bitrot:v1:edits";
+const KEY = "bitrot:v2";
+const EDIT_KEY = "bitrot:v2:edits";
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const TIP: Record<Tool, string> = {
@@ -74,10 +75,6 @@ const fontStr = (f: Font, px: number) => `${f.s} ${f.w} ${px}px "${f.fam}"`;
 const rgb = (h: string) => {
   const n = parseInt(h.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-};
-const mix = (p: string, q: string, k: number) => {
-  const A = rgb(p), B = rgb(q);
-  return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(",") + ")";
 };
 const pad = (n: number) => String(n).padStart(3, "0");
 const isMac = () => /Mac|iP(hone|ad)/.test(navigator.platform || navigator.userAgent);
@@ -306,7 +303,7 @@ export function mount(root: HTMLElement): () => void {
     if (!(S.style === "square" || editing) || alpha <= 0) return;
     cx.save();
     cx.globalAlpha = alpha;
-    cx.strokeStyle = mix(S.paper, "#ffffff", 0.075);
+    cx.strokeStyle = GRID;
     cx.lineWidth = 1;
     cx.beginPath();
     for (let x = 0; x <= W; x += cell) { const p = Math.round(x) + 0.5; cx.moveTo(p, 0); cx.lineTo(p, H); }
@@ -704,7 +701,10 @@ export function mount(root: HTMLElement): () => void {
     if (!alive) return;
     syncUI();
     edCount();
+    t = 1; target = 1;
     await build();
+    if (!alive) return;
+    window.setTimeout(() => { if (alive && !editing && target === 1 && t === 1) go(0); }, 600);
     ro = new ResizeObserver(() => {
       if (src && (Math.round(cv.clientWidth * dpr) !== W || Math.round(cv.clientHeight * dpr) !== H)) {
         clearTimeout(rz); rz = window.setTimeout(build, 80);
