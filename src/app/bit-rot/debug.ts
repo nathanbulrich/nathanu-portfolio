@@ -32,7 +32,7 @@ export const GROUPS: Group[] = [
       { k: "--r-h", label: "Height", v: "44", min: 8, max: 72, step: 1, unit: "px" },
       { k: "--r-bg", label: "Background", v: "transparent", options: [["transparent", "None"], ["var(--field)", "Field #111"], ["var(--panel)", "Panel #0c0c0c"]] },
       { k: "--r-border", label: "Border", v: "0px solid transparent", options: [["0px solid transparent", "None"], ["1px solid var(--line-2)", "Hairline"], ["1px solid var(--dim)", "Dim line"]] },
-      { k: "--r-n", label: "Tick count", v: "39", min: 0, max: 80, step: 1, unit: "" },
+      { k: "--r-n", label: "Pixel steps (max px, one tick each)", v: "36", min: 2, max: 60, step: 1, unit: "" },
       { k: "--r-minor", label: "Minor tick colour", v: "#2f2f2f", color: true },
       { k: "--r-minor-w", label: "Minor tick width", v: "1", min: 1, max: 6, step: 1, unit: "px" },
       { k: "--r-minor-h", label: "Minor tick length", v: "100", min: 0, max: 100, step: 1, unit: "%" },
@@ -67,6 +67,10 @@ function mountGroup(root: HTMLElement, g: Group): () => void {
   const pre = box.querySelector("pre")!;
   const apply = () => {
     for (const c of g.controls) target.style.setProperty(c.k, cssValue(c, val(c)));
+    if (g.id === "slider" && target instanceof HTMLInputElement) {
+      const n = val(g.controls.find((c) => c.k === "--r-n")!);
+      if (target.max !== n) { target.max = n; target.dispatchEvent(new Event("input", { bubbles: true })); }
+    }
     try { localStorage.setItem(key, JSON.stringify(vals)); } catch {}
     pre.textContent = g.controls.map((c) => `${c.k}: ${cssValue(c, val(c))};`).join("\n");
   };

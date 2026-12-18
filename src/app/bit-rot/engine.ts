@@ -611,7 +611,8 @@ export function mount(root: HTMLElement): () => void {
     fillFonts();
     q<HTMLInputElement>("cell").value = String(S.cell);
     q("cellv").textContent = String(S.cell).padStart(2, "0");
-    q("cell").style.setProperty("--p", `${((S.cell - 1) / 39) * 100}%`);
+    // fill runs to the thumb: value v sits on tick v of N, at v / (N + 1) of the width
+    q("cell").style.setProperty("--p", `${(S.cell / (maxCell() + 1)) * 100}%`);
     q<HTMLInputElement>("ink").value = S.ink;
     q<HTMLInputElement>("paper").value = S.paper;
     q("inkv").textContent = S.ink.toUpperCase();
@@ -620,8 +621,10 @@ export function mount(root: HTMLElement): () => void {
     setT("stylev", S.style[0].toUpperCase() + S.style.slice(1));
     root.style.setProperty("--paper", S.paper);
   }
+  // The slider's max is the number of pixel steps, one tick each (the debug box can change it)
+  const maxCell = () => Math.max(2, +q<HTMLInputElement>("cell").max || 36);
   function setCell(v: number) {
-    S.cell = Math.max(1, Math.min(40, Math.round(v)));
+    S.cell = Math.max(1, Math.min(maxCell(), Math.round(v)));
     save(); syncUI(); refresh();
   }
   let tt0 = 0;
@@ -775,6 +778,7 @@ export function mount(root: HTMLElement): () => void {
     for (const n of S.g) if (await addGoogle(n)) fonts.push({ l: n, fam: n, w: 400, s: "normal" });
     fontIdx = Math.max(0, fonts.findIndex((f) => f.l === S.font));
     if (!alive) return;
+    S.cell = Math.max(1, Math.min(maxCell(), S.cell));
     syncUI();
     edCount();
     t = 1; target = 1;
