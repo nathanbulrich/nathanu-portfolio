@@ -80,8 +80,11 @@
   --lstyle: normal;
   --lcolor: var(--dim);
   --hsize: 26px;      /* section heading size */
+  --ppad: 16px;       /* panel padding: its sides, top and bottom */
 }
-.br-sec { padding: 18px 16px 18px; display: grid; gap: var(--fgap); }
+.br-sec { padding: 18px var(--ppad); display: grid; gap: var(--fgap); }
+.br-sec:first-child { padding-top: var(--ppad); }
+.br-sec:last-child { padding-bottom: var(--ppad); }
 .br-sec h2 { margin: 0 0 -2px; font-family: "UnifrakturMaguntia", "Berkeley Mono", serif; font-size: var(--hsize); line-height: 1.1; font-weight: 400; letter-spacing: 0; text-transform: none; color: #fff; }
 .br-f { display: grid; gap: var(--lgap); margin: 0; min-width: 0; }
 .br-l { display: flex; justify-content: space-between; font-family: var(--lfont); font-size: var(--lsize); font-weight: var(--lweight); font-style: var(--lstyle); line-height: 1; text-transform: var(--lcase); letter-spacing: var(--ltrack); color: var(--lcolor); }

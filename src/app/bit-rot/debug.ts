@@ -14,6 +14,7 @@ const LABEL_FONTS: Record<string, string> = { mono: '"Berkeley Mono", ui-monospa
 export const GROUPS: Group[] = [
   {
     id: "panel", title: "Panel tokens", target: ".br", controls: [
+      { k: "--ppad", label: "Panel padding", v: "16", min: 0, max: 48, step: 1, unit: "px" },
       { k: "--h", label: "Field height", v: "48", min: 24, max: 56, step: 1, unit: "px" },
       { k: "--fgap", label: "Gap between fields", v: "20", min: 0, max: 40, step: 1, unit: "px" },
       { k: "--lgap", label: "Label to field", v: "10", min: 0, max: 20, step: 1, unit: "px" },
