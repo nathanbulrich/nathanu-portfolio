@@ -57,10 +57,12 @@ const THR = 0.5;
 const GAP = 8; // % of a pixel left between squares
 const GRID = "#2a2a2a"; // neutral grey grid lines, whatever the ink or paper
 
-const DEFAULTS = { text: "bit rot", font: "UnifrakturMaguntia", size: 100, width: 100, track: 0, weight: 400, case: "as", italic: false, faceOf: "UnifrakturMaguntia", cell: 4, style: "square" as Treatment, ink: "#ff3b1f", paper: "#0a0a0a", g: [] as string[] };
+const DEFAULTS = { text: "bit rot", font: "UnifrakturMaguntia", size: 200, lh: 0, track: 0, box: 0, align: "center", kern: true, weight: 400, case: "as", italic: false, faceOf: "UnifrakturMaguntia", cell: 4, style: "square" as Treatment, ink: "#ff3b1f", paper: "#0a0a0a", g: [] as string[] };
 type State = typeof DEFAULTS;
-type NumKey = "size" | "width" | "track" | "weight";
-const KEY = "bitrot:v2";
+type NumKey = "size" | "lh" | "track" | "box" | "weight";
+// Fields that read "Auto" when empty (stored as 0)
+const AUTO: NumKey[] = ["lh", "box"];
+const KEY = "bitrot:v3"; // v3: Figma-style type values (size in px, letter spacing in %)
 const EDIT_KEY = "bitrot:v3:edits";
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -150,29 +152,38 @@ export function mount(root: HTMLElement): () => void {
   // Width scales horizontally, tracking adds space between glyphs (in thousandths of an em),
   // size scales the fit-to-canvas size. Glyphs are placed one by one only when tracked, so
   // ligatures and kerning stay intact otherwise.
+  // Set like Figma: size in px, letter spacing in % of the size, line height Auto (the face's own)
+  // or %, kerning on or off, and a text box that is Auto width or a fixed width the lines wrap to,
+  // aligned left, centre or right inside it. The block is centred on the canvas.
+  let blockW = 0;
   function textPlate(c: CanvasRenderingContext2D, w: number, h: number, f0: Font, raw: string, ink: string) {
-    const f = face(f0), txt = cased(raw), chars = Array.from(txt), sx = S.width / 100;
-    const box = (px: number) => {
-      c.font = fontStr(f, px);
-      const m = c.measureText(txt), tr = (S.track / 1000) * px * Math.max(0, chars.length - 1);
-      return { l: m.actualBoundingBoxLeft, r: m.actualBoundingBoxRight + tr, a: m.actualBoundingBoxAscent, d: m.actualBoundingBoxDescent };
-    };
-    const b0 = box(200), bw = (b0.l + b0.r) * sx || 1, bh = b0.a + b0.d || 1;
-    const px = 200 * Math.min((w * 0.84) / bw, (h * 0.6) / bh) * (S.size / 100);
-    const b = box(px);
-    c.save();
-    c.translate(w / 2, 0);
-    c.scale(sx, 1);
-    const x = -(b.l + b.r) / 2 + b.l;
-    const y = (h - (b.a + b.d)) / 2 + b.a;
-    c.fillStyle = ink;
-    if (!S.track) c.fillText(txt, x, y);
-    else {
-      const tr = (S.track / 1000) * px;
-      let pre = "";
-      chars.forEach((ch, i) => { c.fillText(ch, x + c.measureText(pre).width + tr * i, y); pre += ch; });
+    const f = face(f0), txt = cased(raw), px = Math.max(1, S.size * dpr), tr = (S.track / 100) * px;
+    c.font = fontStr(f, px);
+    try { (c as CanvasRenderingContext2D & { fontKerning: string }).fontKerning = S.kern ? "normal" : "none"; } catch {}
+    const meas = (str: string) => { const n = Array.from(str).length; return c.measureText(str).width + tr * Math.max(0, n - 1); };
+    // Lines: wrap on spaces to the box width when it is fixed
+    const maxW = S.box ? S.box * dpr : Infinity, lines: string[] = [];
+    for (const para of txt.split("\n")) {
+      let cur = "";
+      for (const word of para.split(" ")) {
+        const next = cur ? cur + " " + word : word;
+        if (cur && meas(next) > maxW) { lines.push(cur); cur = word; } else cur = next;
+      }
+      lines.push(cur);
     }
-    c.restore();
+    const fm = c.measureText("Hg"), fa = fm.fontBoundingBoxAscent || px * 0.8, fd = fm.fontBoundingBoxDescent || px * 0.2;
+    const lh = S.lh ? (S.lh / 100) * px : fa + fd;
+    const widths = lines.map(meas), bw = S.box ? maxW : Math.max(1, ...widths), bh = lh * lines.length;
+    blockW = bw;
+    const bx = (w - bw) / 2, by = (h - bh) / 2;
+    c.fillStyle = ink;
+    lines.forEach((ln, i) => {
+      const lw = widths[i], x = S.align === "left" ? bx : S.align === "right" ? bx + bw - lw : bx + (bw - lw) / 2;
+      const y = by + i * lh + (lh - (fa + fd)) / 2 + fa;
+      if (!tr) { c.fillText(ln, x, y); return; }
+      let pre = "";
+      Array.from(ln).forEach((ch, k) => { c.fillText(ch, x + c.measureText(pre).width + tr * k, y); pre += ch; });
+    });
     pk = px / 100;
   }
   // Plate units: the type's size / 100, measured from the canvas centre
@@ -659,7 +670,9 @@ export function mount(root: HTMLElement): () => void {
     q("paperv").textContent = S.paper.toUpperCase();
     qa("[data-style]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.style === S.style)));
     setT("stylev", S.style[0].toUpperCase() + S.style.slice(1));
-    qa("[data-num]").forEach((el) => { const k = el.dataset.num as NumKey; if (document.activeElement !== el) (el as HTMLInputElement).value = String(S[k]); });
+    qa("[data-num]").forEach((el) => { const k = el.dataset.num as NumKey; if (document.activeElement !== el) (el as HTMLInputElement).value = AUTO.includes(k) && !S[k] ? "" : String(S[k]); });
+    qa("[data-kern]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.kern === "1") === S.kern)));
+    qa("[data-align]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.align === S.align)));
     qa("[data-case]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.case === S.case)));
     root.style.setProperty("--paper", S.paper);
   }
@@ -749,17 +762,25 @@ export function mount(root: HTMLElement): () => void {
     const st = +el.step || 1;
     return Math.min(+el.max, Math.max(+el.min, Math.round(v / st) * st));
   };
+  // Where an Auto field starts when you nudge or drag it
+  const base = (k: NumKey) => S[k] || (k === "lh" ? 120 : k === "box" ? Math.round(blockW / dpr) : 0);
   qa("[data-num]").forEach((el) => {
-    const inp = el as HTMLInputElement, k = inp.dataset.num as NumKey;
-    on(inp, "input", () => { if (inp.value === "" || inp.value === "-") return; S[k] = lim(inp, +inp.value); retype(); });
-    on(inp, "change", () => { inp.value = String(S[k]); });
+    const inp = el as HTMLInputElement, k = inp.dataset.num as NumKey, auto = AUTO.includes(k);
+    on(inp, "input", () => {
+      if (inp.value === "" && auto) { S[k] = 0; retype(); return; }
+      if (inp.value === "" || inp.value === "-") return;
+      S[k] = lim(inp, +inp.value); retype();
+    });
+    on(inp, "change", () => { inp.value = auto && !S[k] ? "" : String(S[k]); });
     on(inp, "keydown", (e: KeyboardEvent) => {
       if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
       e.preventDefault();
-      S[k] = lim(inp, S[k] + (e.key === "ArrowUp" ? 1 : -1) * (+inp.step || 1) * (e.shiftKey ? 10 : 1));
+      S[k] = lim(inp, base(k) + (e.key === "ArrowUp" ? 1 : -1) * (+inp.step || 1) * (e.shiftKey ? 10 : 1));
       inp.value = String(S[k]); retype();
     });
   });
+  qa("[data-kern]").forEach((b) => on(b, "click", () => { S.kern = b.dataset.kern === "1"; retype(); }));
+  qa("[data-align]").forEach((b) => on(b, "click", () => { S.align = b.dataset.align!; retype(); }));
   // Drag a field or its label left or right to change its value (⇧ ten times faster).
   // A press on the field that doesn't move puts the cursor in it for typing.
   qa("[data-scrub]").forEach((el) => {
@@ -767,7 +788,7 @@ export function mount(root: HTMLElement): () => void {
     on(el, "pointerdown", (e: PointerEvent) => {
       if (e.button > 0 || document.activeElement === inp) return; // already typing: leave the cursor alone
       e.preventDefault();
-      const x0 = e.clientX, v0 = S[k], st = +inp.step || 1, per = st >= 100 ? 24 : 3;
+      const x0 = e.clientX, v0 = base(k), st = +inp.step || 1, per = st >= 100 ? 24 : 3;
       let moved = false;
       try { el.setPointerCapture(e.pointerId); } catch {}
       el.classList.add("is-scrub");

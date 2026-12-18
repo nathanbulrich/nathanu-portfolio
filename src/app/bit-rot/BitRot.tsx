@@ -43,18 +43,20 @@ function TreatmentIcon({ kind }: { kind: string }) {
 
 // Type controls: drag a field or its label left/right to change it, click to type; ↑↓ step, ⇧ ×10
 const NUMS = [
-  { k: "size", l: "Size", u: "%", min: 10, max: 300, step: 1 },
-  { k: "width", l: "Width", u: "%", min: 25, max: 300, step: 1 },
-  { k: "track", l: "Tracking", u: "", min: -300, max: 1000, step: 5 },
+  { k: "size", l: "Size", u: "px", min: 4, max: 1200, step: 1 },
   { k: "weight", l: "Weight", u: "", min: 100, max: 900, step: 100 },
+  { k: "lh", l: "Line height", u: "%", min: 50, max: 400, step: 1, auto: true },
+  { k: "track", l: "Letter spacing", u: "%", min: -50, max: 200, step: 0.5 },
+  { k: "box", l: "Width", u: "px", min: 10, max: 4000, step: 1, auto: true },
 ];
+const ALIGN = [["left", "Align left", "M1 2h12M1 6h8M1 10h12"], ["center", "Align centre", "M1 2h12M3 6h8M1 10h12"], ["right", "Align right", "M1 2h12M5 6h8M1 10h12"]];
 const CASES = [["as", "Off", "As typed"], ["upper", "ABC", "Uppercase"], ["lower", "abc", "Lowercase"], ["title", "Abc", "Title case"]];
-function Num({ k, l, u, min, max, step }: (typeof NUMS)[number]) {
+function Num({ k, l, u, min, max, step, auto }: { k: string; l: string; u: string; min: number; max: number; step: number; auto?: boolean }) {
   return (
     <div className="br-f">
       <span className="br-l br-scrub" data-scrub={k}>{l}</span>
       <span className="br-c br-num" data-scrub={k}>
-        <input data-num={k} type="number" min={min} max={max} step={step} inputMode="numeric" />
+        <input data-num={k} type="number" min={min} max={max} step={step} inputMode="decimal" placeholder={auto ? "Auto" : undefined} />
         {u && <i>{u}</i>}
       </span>
     </div>
@@ -138,10 +140,32 @@ export default function BitRot() {
         <section className="br-sec">
           <h2>Type</h2>
           <div className="br-pair">
-            {NUMS.slice(0, 2).map((n) => <Num key={n.k} {...n} />)}
+            <Num {...NUMS[0]} />
+            <Num {...NUMS[1]} />
           </div>
           <div className="br-pair">
-            {NUMS.slice(2).map((n) => <Num key={n.k} {...n} />)}
+            <Num {...NUMS[2]} />
+            <Num {...NUMS[3]} />
+          </div>
+          <div className="br-pair">
+            <Num {...NUMS[4]} />
+            <div className="br-f">
+              <span className="br-l">Kerning</span>
+              <div className="br-g br-seg">
+                <button data-kern="1" aria-pressed="false">On</button>
+                <button data-kern="0" aria-pressed="false">Off</button>
+              </div>
+            </div>
+          </div>
+          <div className="br-f">
+            <span className="br-l">Align</span>
+            <div className="br-g br-seg">
+              {ALIGN.map(([k, t, d]) => (
+                <button key={k} data-align={k} aria-pressed="false" title={t} aria-label={t}>
+                  <svg viewBox="0 0 14 12" width={14} height={12} aria-hidden="true"><path d={d} stroke="currentColor" strokeWidth={1.5} /></svg>
+                </button>
+              ))}
+            </div>
           </div>
           <div className="br-f">
             <span className="br-l">Case</span>
