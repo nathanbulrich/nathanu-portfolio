@@ -28,6 +28,22 @@ export interface MomentumTiltSettings {
   mass: number;
   /** CSS transform-origin. */
   pivot: string;
+  /** Pixels of x/y offset per px/ms of cursor velocity. */
+  travelX: number;
+  travelY: number;
+  /** Soft limit for the offset, in px. */
+  maxTravel: number;
+  /** Trail behind the cursor instead of leading ahead of it. */
+  trail: boolean;
+  travelStiffness: number;
+  travelDamping: number;
+  travelMass: number;
+}
+
+interface Spring {
+  stiffness: number;
+  damping: number;
+  mass: number;
 }
 
 interface Axis {
@@ -44,7 +60,7 @@ function soft(value: number, max: number) {
   return max * Math.tanh(value / max);
 }
 
-function stepSpring(axis: Axis, target: number, dt: number, s: MomentumTiltSettings) {
+function stepSpring(axis: Axis, target: number, dt: number, s: Spring) {
   const mass = Math.max(s.mass, 0.01);
   const accel = (s.stiffness * (target - axis.angle) - s.damping * axis.vel) / mass;
   axis.vel += accel * dt;
@@ -80,6 +96,8 @@ export function useMomentumTilt(
     const z: Axis = { angle: 0, vel: 0 };
     const rx: Axis = { angle: 0, vel: 0 };
     const ry: Axis = { angle: 0, vel: 0 };
+    const tx: Axis = { angle: 0, vel: 0 };
+    const ty: Axis = { angle: 0, vel: 0 };
     let momentumX = 0;
     let momentumY = 0;
     let lastX: number | null = null;
@@ -94,6 +112,7 @@ export function useMomentumTilt(
       const s = settingsRef.current;
       el.style.transformOrigin = s.pivot;
       el.style.transform =
+        `translate3d(${tx.angle.toFixed(2)}px, ${ty.angle.toFixed(2)}px, 0) ` +
         `perspective(${s.perspective}px) rotateX(${rx.angle.toFixed(3)}deg) ` +
         `rotateY(${ry.angle.toFixed(3)}deg) rotateZ(${z.angle.toFixed(3)}deg)`;
       if (angleRef) angleRef.current = z.angle;
@@ -115,11 +134,22 @@ export function useMomentumTilt(
       const targetY = on * soft(sign * momentumX * s.tilt3d, s.maxTilt3d);
       const targetX = on * soft(-sign * momentumY * s.tilt3d, s.maxTilt3d);
 
+      const lead = (s.trail ? -1 : 1) * on;
+      const targetTx = lead * soft(momentumX * s.travelX, s.maxTravel);
+      const targetTy = lead * soft(momentumY * s.travelY, s.maxTravel);
+      const travelSpring = {
+        stiffness: s.travelStiffness,
+        damping: s.travelDamping,
+        mass: s.travelMass,
+      };
+
       while (elapsed > 0) {
         const dt = Math.min(elapsed, MAX_STEP);
         stepSpring(z, targetZ, dt, s);
         stepSpring(ry, targetY, dt, s);
         stepSpring(rx, targetX, dt, s);
+        stepSpring(tx, targetTx, dt, travelSpring);
+        stepSpring(ty, targetTy, dt, travelSpring);
         elapsed -= dt;
       }
       apply();
@@ -127,9 +157,9 @@ export function useMomentumTilt(
       const settled =
         Math.abs(momentumX) < 0.001 &&
         Math.abs(momentumY) < 0.001 &&
-        [z, rx, ry].every((a) => Math.abs(a.angle) < REST && Math.abs(a.vel) < REST);
+        [z, rx, ry, tx, ty].every((a) => Math.abs(a.angle) < REST && Math.abs(a.vel) < REST);
       if (settled) {
-        z.angle = z.vel = rx.angle = rx.vel = ry.angle = ry.vel = 0;
+        for (const a of [z, rx, ry, tx, ty]) a.angle = a.vel = 0;
         momentumX = momentumY = 0;
         apply();
         frame = null;

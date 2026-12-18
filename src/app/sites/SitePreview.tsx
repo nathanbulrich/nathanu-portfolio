@@ -63,6 +63,13 @@ export function SitePreview({ site }: Props) {
         decay: [70, 10, 400, 5],
       },
       spring: { type: "spring", visualDuration: 0.45, bounce: 0.55 },
+      travel: {
+        x: [10, 0, 60, 1],
+        y: [10, 0, 60, 1],
+        max: [40, 0, 160, 2],
+        trail: false,
+        spring: { type: "spring", visualDuration: 0.5, bounce: 0.3 },
+      },
       pivot: { type: "anchor", default: "center" },
       angle: { type: "monitor", read: () => liveAngle.current, min: -30, max: 30, unit: "°" },
     },
@@ -83,6 +90,15 @@ export function SitePreview({ site }: Props) {
       decay: motion.momentum.decay,
       ...springPhysics(motion.spring),
       pivot: motion.pivot,
+      travelX: motion.travel.x,
+      travelY: motion.travel.y,
+      maxTravel: motion.travel.max,
+      trail: motion.travel.trail,
+      ...(({ stiffness, damping, mass }) => ({
+        travelStiffness: stiffness,
+        travelDamping: damping,
+        travelMass: mass,
+      }))(springPhysics(motion.travel.spring)),
     },
     !coarse,
     liveAngle,
@@ -101,7 +117,6 @@ export function SitePreview({ site }: Props) {
         const el = ref.current;
         if (!el) return;
         const vw = window.innerWidth;
-        const vh = window.innerHeight;
         let x = e.clientX + OFFSET;
         // Sits above the cursor by default; flips below when there's no room at the top.
         let y = e.clientY - HEIGHT - OFFSET;
