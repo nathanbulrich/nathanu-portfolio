@@ -350,8 +350,7 @@ export function mount(root: HTMLElement): () => void {
   }
   function go(v: number) {
     target = v;
-    q("toBit").setAttribute("aria-pressed", String(!v));
-    q("toVec").setAttribute("aria-pressed", String(!!v));
+    q("bitSwitch").setAttribute("aria-checked", String(!v)); // Bit on = the pixel grid
     if (!raf) { last = 0; raf = requestAnimationFrame(tick); }
   }
 
@@ -558,8 +557,7 @@ export function mount(root: HTMLElement): () => void {
   on(q("done"), "click", () => setEditing(false));
   on(q("clear"), "click", () => { if (!edits.size) return; commit(); snap(); edits.clear(); selR = null; saveEdits(); repaint(); });
   const resolveTo = (v: number) => { if (editing) setEditing(false); go(v); };
-  on(q("toBit"), "click", () => resolveTo(0));
-  on(q("toVec"), "click", () => resolveTo(1));
+  on(q("bitSwitch"), "click", () => resolveTo(target ? 0 : 1));
 
   // Shortcuts follow Photoshop, Aseprite and Figma: B pencil, E eraser, V/M select, ⌥ drag copies
   on(window, "keydown", (e: KeyboardEvent) => {

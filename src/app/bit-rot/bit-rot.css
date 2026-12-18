@@ -131,8 +131,12 @@
 .br-toolbar .br-btn:hover { border-color: var(--line-2); }
 .br-toolbar .br-btn[aria-pressed="true"] { background: var(--hi); border-color: var(--hi); color: var(--bg); }
 .br-toolbar .br-btn:disabled { border-color: transparent; }
-.br-seg { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line-2); }
-.br-seg .br-btn { min-height: 34px; min-width: 64px; }
+/* Bit on/off: a square-knobbed switch, on = the pixel grid */
+.br-switch { gap: 10px; padding: 0 12px; }
+.br-track { position: relative; display: block; width: 30px; height: 16px; border: 1px solid var(--dim); transition: background 0.15s, border-color 0.15s; }
+.br-knob { position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; background: var(--mid); transition: transform 0.15s, background 0.15s; }
+.br-switch[aria-checked="true"] .br-track { background: var(--hi); border-color: var(--hi); }
+.br-switch[aria-checked="true"] .br-knob { transform: translateX(14px); background: var(--bg); }
 .br-div { width: 1px; align-self: stretch; margin: 4px 2px; background: var(--line-2); }
 .br-tool { gap: 7px; padding: 0 10px; }
 .br-tool kbd { font-size: 9px; padding: 0 3px; }
@@ -146,7 +150,6 @@
   .br-panel { border-right: 0; border-top: 1px solid var(--line); }
   .br-toolbar { bottom: 10px; gap: 2px; }
   .br-tool span, .br-tool kbd { display: none; }
-  .br-seg .br-btn { min-width: 0; }
   .br-tip { bottom: 66px; }
 }
-@media (prefers-reduced-motion: reduce) { .br-tip { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .br-tip, .br-track, .br-knob { transition: none; } }

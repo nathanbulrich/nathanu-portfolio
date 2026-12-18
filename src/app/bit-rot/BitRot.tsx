@@ -78,10 +78,9 @@ export default function BitRot() {
         </div>
 
         <div className="br-toolbar" role="toolbar" aria-label="Canvas tools">
-          <div className="br-seg">
-            <button className="br-btn" data-br="toBit" aria-pressed="true" title="Show the bitmap">Bit</button>
-            <button className="br-btn" data-br="toVec" aria-pressed="false" title="Resolve into the type (↵)">Resolve</button>
-          </div>
+          <button className="br-btn br-switch" data-br="bitSwitch" role="switch" aria-checked="true" title="Bit on/off (↵)">
+            <span>Bit</span><i className="br-track"><i className="br-knob" /></i>
+          </button>
           <i className="br-div" />
           <button className="br-btn br-tool" data-tool="b" aria-pressed="false" title="Pencil (B)"><PixelIcon rows={ICONS.pencil} /><span>Pencil</span><kbd>B</kbd></button>
           <button className="br-btn br-tool" data-tool="e" aria-pressed="false" title="Eraser (E)"><PixelIcon rows={ICONS.eraser} /><span>Eraser</span><kbd>E</kbd></button>
