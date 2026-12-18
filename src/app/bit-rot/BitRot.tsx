@@ -41,6 +41,26 @@ function TreatmentIcon({ kind }: { kind: string }) {
   );
 }
 
+// Type controls: number fields whose label scrubs on drag; ↑↓ step, ⇧ ×10
+const NUMS = [
+  { k: "size", l: "Size", u: "%", min: 10, max: 300, step: 1 },
+  { k: "width", l: "Width", u: "%", min: 25, max: 300, step: 1 },
+  { k: "track", l: "Tracking", u: "", min: -300, max: 1000, step: 5 },
+  { k: "weight", l: "Weight", u: "", min: 100, max: 900, step: 100 },
+];
+const CASES = [["as", "Off", "As typed"], ["upper", "ABC", "Uppercase"], ["lower", "abc", "Lowercase"], ["title", "Abc", "Title case"]];
+function Num({ k, l, u, min, max, step }: (typeof NUMS)[number]) {
+  return (
+    <label className="br-f">
+      <span className="br-l br-scrub" data-scrub={k}>{l}</span>
+      <span className="br-c br-num">
+        <input data-num={k} type="number" min={min} max={max} step={step} inputMode="numeric" />
+        {u && <i>{u}</i>}
+      </span>
+    </label>
+  );
+}
+
 const LABEL: Record<string, string> = { square: "Square", stitch: "Stitch", dot: "Dot", halftone: "Halftone", dither: "Dither", scan: "Scan" };
 
 export default function BitRot() {
@@ -113,6 +133,29 @@ export default function BitRot() {
               <span>Choose font file</span><i>+</i>
               <input data-br="upload" type="file" accept=".ttf,.otf,.woff,.woff2,font/*" />
             </label>
+          </div>
+        </section>
+
+        <section className="br-sec">
+          <h2>Type</h2>
+          <div className="br-pair">
+            {NUMS.slice(0, 2).map((n) => <Num key={n.k} {...n} />)}
+          </div>
+          <div className="br-pair">
+            {NUMS.slice(2).map((n) => <Num key={n.k} {...n} />)}
+          </div>
+          <div className="br-f">
+            <span className="br-l">Case</span>
+            <div className="br-g br-seg">
+              {CASES.map(([k, l, t]) => <button key={k} data-case={k} aria-pressed="false" title={t}>{l}</button>)}
+            </div>
+          </div>
+          <div className="br-f">
+            <span className="br-l">Style</span>
+            <div className="br-g br-seg">
+              <button data-italic="0" aria-pressed="false">Roman</button>
+              <button data-italic="1" aria-pressed="false">Italic</button>
+            </div>
           </div>
         </section>
 

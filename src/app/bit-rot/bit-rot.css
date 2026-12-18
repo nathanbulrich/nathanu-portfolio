@@ -143,6 +143,16 @@
 .br-treat > button:focus-visible { outline: none; }
 
 .br-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* Type: number fields and segmented choices, same states as the treatments */
+.br-num input { flex: 1; min-width: 0; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; color: var(--hi); font: inherit; font-variant-numeric: tabular-nums; outline: none; -moz-appearance: textfield; }
+.br-num input::-webkit-outer-spin-button, .br-num input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.br-num i { font-style: normal; color: var(--dim); padding-left: 6px; }
+.br-scrub { cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+.br .br-seg > button { flex: 1; padding: 0; text-transform: none; letter-spacing: 0; color: #3e3e3e; }
+.br .br-seg > button:hover { background: transparent; color: var(--mid); }
+.br .br-seg > button[aria-pressed="true"] { background: transparent; color: var(--hi); }
+.br-seg:hover, .br-seg:focus-within { border-color: var(--line-2); }
+.br-seg > button:focus-visible { outline: none; }
 .br-swatch { --sw: 18px; gap: 10px; cursor: pointer; font-variant-numeric: tabular-nums; padding-left: calc((var(--h) - 2px - var(--sw)) / 2); }
 .br-swatch input { flex: none; width: var(--sw); height: var(--sw); margin: 0; padding: 0; align-self: center; border: 1px solid var(--line-2); background: none; cursor: pointer; }
 .br-swatch input::-webkit-color-swatch-wrapper { padding: 0; }

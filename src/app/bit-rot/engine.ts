@@ -57,8 +57,9 @@ const THR = 0.5;
 const GAP = 8; // % of a pixel left between squares
 const GRID = "#2a2a2a"; // neutral grey grid lines, whatever the ink or paper
 
-const DEFAULTS = { text: "bit rot", font: "UnifrakturMaguntia", cell: 4, style: "square" as Treatment, ink: "#ff3b1f", paper: "#0a0a0a", g: [] as string[] };
+const DEFAULTS = { text: "bit rot", font: "UnifrakturMaguntia", size: 100, width: 100, track: 0, weight: 400, case: "as", italic: false, faceOf: "UnifrakturMaguntia", cell: 4, style: "square" as Treatment, ink: "#ff3b1f", paper: "#0a0a0a", g: [] as string[] };
 type State = typeof DEFAULTS;
+type NumKey = "size" | "width" | "track" | "weight";
 const KEY = "bitrot:v2";
 const EDIT_KEY = "bitrot:v3:edits";
 
@@ -138,18 +139,40 @@ export function mount(root: HTMLElement): () => void {
   const gdim = () => { const b = bc(); return { gw: Math.ceil(W / b), gh: Math.ceil(H / b) }; };
 
   // ---------- rendering
-  function textPlate(c: CanvasRenderingContext2D, w: number, h: number, f: Font, txt: string, ink: string) {
-    c.font = fontStr(f, 200);
-    const m = c.measureText(txt);
-    const bw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight || 1;
-    const bh = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent || 1;
-    const px = 200 * Math.min((w * 0.84) / bw, (h * 0.6) / bh);
-    c.font = fontStr(f, px);
-    const n = c.measureText(txt);
-    const x = (w - (n.actualBoundingBoxLeft + n.actualBoundingBoxRight)) / 2 + n.actualBoundingBoxLeft;
-    const y = (h - (n.actualBoundingBoxAscent + n.actualBoundingBoxDescent)) / 2 + n.actualBoundingBoxAscent;
+  // The face as set in the Type section: weight and italic override the face (synthesised where missing)
+  const face = (f: Font): Font => ({ ...f, w: S.weight || f.w, s: S.italic ? "italic" : f.s });
+  function cased(txt: string) {
+    if (S.case === "upper") return txt.toUpperCase();
+    if (S.case === "lower") return txt.toLowerCase();
+    if (S.case === "title") return txt.toLowerCase().replace(/(^|\s)(\S)/g, (_, a, b) => a + b.toUpperCase());
+    return txt;
+  }
+  // Width scales horizontally, tracking adds space between glyphs (in thousandths of an em),
+  // size scales the fit-to-canvas size. Glyphs are placed one by one only when tracked, so
+  // ligatures and kerning stay intact otherwise.
+  function textPlate(c: CanvasRenderingContext2D, w: number, h: number, f0: Font, raw: string, ink: string) {
+    const f = face(f0), txt = cased(raw), chars = Array.from(txt), sx = S.width / 100;
+    const box = (px: number) => {
+      c.font = fontStr(f, px);
+      const m = c.measureText(txt), tr = (S.track / 1000) * px * Math.max(0, chars.length - 1);
+      return { l: m.actualBoundingBoxLeft, r: m.actualBoundingBoxRight + tr, a: m.actualBoundingBoxAscent, d: m.actualBoundingBoxDescent };
+    };
+    const b0 = box(200), bw = (b0.l + b0.r) * sx || 1, bh = b0.a + b0.d || 1;
+    const px = 200 * Math.min((w * 0.84) / bw, (h * 0.6) / bh) * (S.size / 100);
+    const b = box(px);
+    c.save();
+    c.translate(w / 2, 0);
+    c.scale(sx, 1);
+    const x = -(b.l + b.r) / 2 + b.l;
+    const y = (h - (b.a + b.d)) / 2 + b.a;
     c.fillStyle = ink;
-    c.fillText(txt, x, y);
+    if (!S.track) c.fillText(txt, x, y);
+    else {
+      const tr = (S.track / 1000) * px;
+      let pre = "";
+      chars.forEach((ch, i) => { c.fillText(ch, x + c.measureText(pre).width + tr * i, y); pre += ch; });
+    }
+    c.restore();
     pk = px / 100;
   }
   // Plate units: the type's size / 100, measured from the canvas centre
@@ -182,7 +205,9 @@ export function mount(root: HTMLElement): () => void {
 
   async function build() {
     const n = ++buildN, f = fonts[fontIdx] || fonts[0], txt = S.text.trim() || " ";
-    try { await document.fonts.load(fontStr(f, 100), txt); } catch {}
+    // A newly picked face brings its own weight and style into the Type controls
+    if (S.faceOf !== f.l) { S.faceOf = f.l; S.weight = f.w; S.italic = f.s === "italic"; save(); syncUI(); }
+    try { await document.fonts.load(fontStr(face(f), 100), cased(txt)); } catch {}
     if (n !== buildN || !alive) return;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = Math.round(cv.clientWidth * dpr);
@@ -631,6 +656,9 @@ export function mount(root: HTMLElement): () => void {
     q("paperv").textContent = S.paper.toUpperCase();
     qa("[data-style]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.style === S.style)));
     setT("stylev", S.style[0].toUpperCase() + S.style.slice(1));
+    qa("[data-num]").forEach((el) => { const k = el.dataset.num as NumKey; if (document.activeElement !== el) (el as HTMLInputElement).value = String(S[k]); });
+    qa("[data-case]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.case === S.case)));
+    qa("[data-italic]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.italic === "1") === S.italic)));
     root.style.setProperty("--paper", S.paper);
   }
   // The slider's max is the number of pixel steps, one tick each (--r-n in bit-rot.css)
@@ -712,6 +740,39 @@ export function mount(root: HTMLElement): () => void {
     else if (e.key === "Escape") { e.preventDefault(); sel.blur(); }
   });
   on(q("cell"), "input", (e: Event) => setCell(+(e.target as HTMLInputElement).value));
+  // Type controls
+  let tt1 = 0;
+  const retype = () => { save(); syncUI(); clearTimeout(tt1); tt1 = window.setTimeout(build, 30); };
+  const lim = (el: HTMLInputElement, v: number) => {
+    const st = +el.step || 1;
+    return Math.min(+el.max, Math.max(+el.min, Math.round(v / st) * st));
+  };
+  qa("[data-num]").forEach((el) => {
+    const inp = el as HTMLInputElement, k = inp.dataset.num as NumKey;
+    on(inp, "input", () => { if (inp.value === "" || inp.value === "-") return; S[k] = lim(inp, +inp.value); retype(); });
+    on(inp, "change", () => { inp.value = String(S[k]); });
+    on(inp, "keydown", (e: KeyboardEvent) => {
+      if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+      e.preventDefault();
+      S[k] = lim(inp, S[k] + (e.key === "ArrowUp" ? 1 : -1) * (+inp.step || 1) * (e.shiftKey ? 10 : 1));
+      inp.value = String(S[k]); retype();
+    });
+  });
+  // Drag a label left or right to scrub its value; ⇧ moves ten times faster
+  qa("[data-scrub]").forEach((lab) => {
+    const k = lab.dataset.scrub as NumKey, inp = root.querySelector<HTMLInputElement>(`[data-num="${k}"]`)!;
+    on(lab, "pointerdown", (e: PointerEvent) => {
+      e.preventDefault();
+      const x0 = e.clientX, v0 = S[k], st = +inp.step || 1, per = st >= 100 ? 24 : 2;
+      try { lab.setPointerCapture(e.pointerId); } catch {}
+      const mv = (ev: PointerEvent) => { S[k] = lim(inp, v0 + Math.round((ev.clientX - x0) / per) * st * (ev.shiftKey ? 10 : 1)); retype(); };
+      const up = () => { lab.removeEventListener("pointermove", mv as EventListener); lab.removeEventListener("pointerup", up); };
+      lab.addEventListener("pointermove", mv as EventListener);
+      lab.addEventListener("pointerup", up);
+    });
+  });
+  qa("[data-case]").forEach((b) => on(b, "click", () => { S.case = b.dataset.case!; retype(); }));
+  qa("[data-italic]").forEach((b) => on(b, "click", () => { S.italic = b.dataset.italic === "1"; retype(); }));
   qa("[data-style]").forEach((b) => on(b, "click", () => { S.style = b.dataset.style as Treatment; save(); syncUI(); refresh(); }));
   on(q("ink"), "input", (e: Event) => { S.ink = (e.target as HTMLInputElement).value; save(); syncUI(); build(); });
   on(q("paper"), "input", (e: Event) => { S.paper = (e.target as HTMLInputElement).value; save(); syncUI(); shown = -1; draw(); });
