@@ -67,11 +67,23 @@
    --h: one control height for everything. A control (.br-c) is a 36px box with a hairline
    border; a group (.br-g) is one such box split into parts by hairlines. Labels (.br-l) sit
    6px above, in 10px small caps; sections stack fields 14px apart. */
-.br-panel { --h: 36px; }
-.br-sec { padding: 18px 16px 18px; display: grid; gap: 14px; }
+/* Panel tokens: the debug panel (?debug, or ` to toggle) edits these live */
+.br {
+  --h: 36px;          /* field height */
+  --fgap: 14px;       /* gap between fields */
+  --lgap: 6px;        /* gap from label to field */
+  --lsize: 10px;      /* label size */
+  --ltrack: 0.08em;   /* label tracking */
+  --lcase: uppercase; /* label case */
+  --lweight: 400;
+  --lfont: "Berkeley Mono", ui-monospace, monospace;
+  --lstyle: normal;
+  --lcolor: var(--dim);
+}
+.br-sec { padding: 18px 16px 18px; display: grid; gap: var(--fgap); }
 .br-sec h2 { margin: 0 0 -2px; font-family: "UnifrakturMaguntia", "Berkeley Mono", serif; font-size: 26px; line-height: 1.1; font-weight: 400; letter-spacing: 0; text-transform: none; color: #fff; }
-.br-f { display: grid; gap: 6px; margin: 0; min-width: 0; }
-.br-l { display: flex; justify-content: space-between; font-size: 10px; line-height: 1; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); }
+.br-f { display: grid; gap: var(--lgap); margin: 0; min-width: 0; }
+.br-l { display: flex; justify-content: space-between; font-family: var(--lfont); font-size: var(--lsize); font-weight: var(--lweight); font-style: var(--lstyle); line-height: 1; text-transform: var(--lcase); letter-spacing: var(--ltrack); color: var(--lcolor); }
 .br-l b { font-weight: 400; color: var(--hi); }
 
 .br-c,
@@ -141,6 +153,19 @@
 .br-editbar { display: none; align-items: center; gap: 4px; }
 .br.is-editing .br-editbar { display: flex; }
 .br-done { color: var(--hi); }
+
+/* ---------- debug panel for the panel tokens */
+.br-debug { position: absolute; top: 16px; right: 16px; z-index: 4; width: 260px; display: none; padding: 12px; background: rgba(14, 14, 14, 0.96); border: 1px solid var(--line-2); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); font-size: 11px; color: var(--mid); }
+.br.show-debug .br-debug { display: grid; gap: 10px; }
+.br-debug header { display: flex; justify-content: space-between; align-items: center; color: var(--hi); text-transform: uppercase; letter-spacing: 0.08em; font-size: 10px; }
+.br-debug label { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; }
+.br-debug label output { color: var(--hi); font-variant-numeric: tabular-nums; }
+.br-debug input[type="range"] { grid-column: 1 / -1; width: 100%; height: 16px; margin: 0; accent-color: var(--hi); }
+.br-debug select { grid-column: 1 / -1; height: 26px; padding: 0 6px; background: var(--field); border: 1px solid var(--line-2); color: var(--hi); border-radius: 0; }
+.br-debug .br-dbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.br-debug button { height: 28px; background: var(--field); border: 1px solid var(--line-2); color: var(--hi); cursor: pointer; text-transform: uppercase; letter-spacing: 0.06em; font-size: 10px; }
+.br-debug button:hover { border-color: var(--dim); }
+.br-debug pre { margin: 0; padding: 8px; background: var(--bg); border: 1px solid var(--line); color: var(--mid); font: inherit; font-size: 10px; white-space: pre-wrap; }
 
 /* ---------- small screens: plate on top, controls scroll beneath */
 @media (max-width: 760px) {

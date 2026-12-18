@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { GOOGLE_FONTS_HREF, TREATMENTS, mount, shortcutList } from "./engine";
+import { mountDebug } from "./debug";
 import "./bit-rot.css";
 
 // Tiny pixel drawings: each string row is one line of pixels ("#" = on).
@@ -60,7 +61,9 @@ export default function BitRot() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setKeys(shortcutList());
     if (!root.current) return;
-    return mount(root.current);
+    const stop = mount(root.current);
+    const stopDebug = mountDebug(root.current);
+    return () => { stop(); stopDebug(); };
   }, []);
 
   return (
@@ -92,6 +95,12 @@ export default function BitRot() {
             <button className="br-btn" data-br="clear">Clear</button>
             <button className="br-btn br-done" data-br="done">Done</button>
           </div>
+        </div>
+        <div className="br-debug" data-br-debug="">
+          <header><span>Panel tokens</span><button data-close="" aria-label="Hide debug controls">✕</button></header>
+          <div data-list="" style={{ display: "grid", gap: 10 }} />
+          <pre />
+          <div className="br-dbtns"><button data-copy="">Copy CSS</button><button data-reset="">Reset</button></div>
         </div>
       </main>
 
