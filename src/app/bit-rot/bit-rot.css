@@ -125,7 +125,7 @@
   --r-h: 44px; --r-bg: var(--field); --r-border: 1px solid var(--line-2);
   --r-minor: #2f2f2f; --r-minor-w: 1px; --r-minor-h: 55%;
   --r-major: #6a6a6a; --r-major-w: 1px; --r-major-h: 54%; --r-every: 40;
-  --r-n: 24; /* pixel steps = tick count = the slider's max; ticks sit one gap in from each edge */
+  --r-n: 32; /* pixel steps = tick count = the slider's max; ticks sit one gap in from each edge */
   --r-thumb: #e6e6e6; --r-thumb-w: 3px; --r-thumb-h: 28px;
   --r-fill: #e6e6e6; --r-fill-a: 0%;
   --p: 0%; /* the slider's position, set by the page */
