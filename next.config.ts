@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withDialKit } from "dialkit/next";
 
 const nextConfig: NextConfig = {
   async headers() {
@@ -9,4 +10,5 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// withDialKit lets the panel's Save button write tuned values back to source in dev.
+export default withDialKit(nextConfig);

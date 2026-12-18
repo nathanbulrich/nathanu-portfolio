@@ -2,13 +2,34 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { useDialKit, type TransitionConfig } from "dialkit";
 import { slugForUrl, type Site } from "./sites-data";
 import { useIsCoarsePointer } from "../lib/useIsCoarsePointer";
+import { useMomentumTilt } from "./useMomentumTilt";
 
 const WIDTH = 320;
 const HEIGHT = 200;
 const OFFSET = 24;
 const EDGE_PAD = 16;
+
+/** Turns a Dialkit spring (simple or advanced mode) into stiffness/damping/mass. */
+function springPhysics(spring: TransitionConfig) {
+  if (spring.type !== "spring") return { stiffness: 300, damping: 14, mass: 1 };
+  if (spring.stiffness != null || spring.damping != null) {
+    return {
+      stiffness: spring.stiffness ?? 300,
+      damping: spring.damping ?? 14,
+      mass: spring.mass ?? 1,
+    };
+  }
+  // Same mapping Motion uses for visualDuration + bounce.
+  const duration = Math.max(spring.visualDuration ?? 0.4, 0.05);
+  const bounce = Math.min(Math.max(spring.bounce ?? 0.4, 0), 0.95);
+  const root = (2 * Math.PI) / (duration * 1.2);
+  const stiffness = root * root;
+  const damping = 2 * Math.min(Math.max(1 - bounce, 0.05), 1) * Math.sqrt(stiffness);
+  return { stiffness, damping, mass: 1 };
+}
 
 interface Props {
   site: Site | null;
@@ -17,8 +38,69 @@ interface Props {
 export function SitePreview({ site }: Props) {
   const coarse = useIsCoarsePointer();
   const ref = useRef<HTMLDivElement>(null);
+  const tiltRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
+  const liveAngle = useRef(0);
   const [errored, setErrored] = useState(false);
+
+  const motion = useDialKit(
+    "Preview motion",
+    {
+      enabled: true,
+      swing: {
+        amount: [7, 0, 30, 0.5],
+        max: [10, 0, 45, 1],
+        invert: false,
+      },
+      depth: {
+        amount: [3, 0, 20, 0.5],
+        max: [10, 0, 45, 1],
+        perspective: [800, 200, 2400, 50],
+        _collapsed: true,
+      },
+      momentum: {
+        smoothing: [0.6, 0, 0.95, 0.05],
+        decay: [50, 10, 400, 5],
+      },
+      spring: { type: "spring", visualDuration: 0.45, bounce: 0.55 },
+      inertia: {
+        x: [1.2, 0, 4, 0.05],
+        y: [1.2, 0, 4, 0.05],
+        max: [610, 0, 800, 10],
+        spring: { type: "spring", visualDuration: 0.2, bounce: 0.15 },
+      },
+      pivot: { type: "anchor", default: "center" },
+      angle: { type: "monitor", read: () => liveAngle.current, min: -30, max: 30, unit: "°" },
+    },
+    { id: "site-preview-motion-v2", persist: true },
+  );
+
+  useMomentumTilt(
+    tiltRef,
+    {
+      enabled: motion.enabled,
+      swing: motion.swing.amount,
+      maxSwing: motion.swing.max,
+      invert: motion.swing.invert,
+      tilt3d: motion.depth.amount,
+      maxTilt3d: motion.depth.max,
+      perspective: motion.depth.perspective,
+      smoothing: motion.momentum.smoothing,
+      decay: motion.momentum.decay,
+      ...springPhysics(motion.spring),
+      pivot: motion.pivot,
+      travelX: motion.inertia.x,
+      travelY: motion.inertia.y,
+      maxTravel: motion.inertia.max,
+      ...(({ stiffness, damping, mass }) => ({
+        travelStiffness: stiffness,
+        travelDamping: damping,
+        travelMass: mass,
+      }))(springPhysics(motion.inertia.spring)),
+    },
+    !coarse,
+    liveAngle,
+  );
 
   useEffect(() => {
     setErrored(false);
@@ -33,11 +115,11 @@ export function SitePreview({ site }: Props) {
         const el = ref.current;
         if (!el) return;
         const vw = window.innerWidth;
-        const vh = window.innerHeight;
         let x = e.clientX + OFFSET;
-        let y = e.clientY + OFFSET;
+        // Sits above the cursor by default; flips below when there's no room at the top.
+        let y = e.clientY - HEIGHT - OFFSET;
         if (x + WIDTH > vw - EDGE_PAD) x = e.clientX - WIDTH - OFFSET;
-        if (y + HEIGHT > vh - EDGE_PAD) y = e.clientY - HEIGHT - OFFSET;
+        if (y < EDGE_PAD) y = e.clientY + OFFSET;
         el.style.setProperty("--preview-x", `${x}px`);
         el.style.setProperty("--preview-y", `${y}px`);
       });
@@ -68,6 +150,7 @@ export function SitePreview({ site }: Props) {
         height: HEIGHT,
       }}
     >
+      <div ref={tiltRef} style={{ width: WIDTH, height: HEIGHT, willChange: "transform" }}>
       <div
         className="rounded-lg overflow-hidden bg-[var(--theme-bg)]"
         style={{
@@ -93,6 +176,7 @@ export function SitePreview({ site }: Props) {
             {site.name}
           </div>
         ) : null}
+      </div>
       </div>
     </div>
   );
