@@ -39,7 +39,7 @@
 .br-stage { position: relative; flex: 1; min-height: 0; background: var(--paper); overflow: hidden; cursor: default; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .br-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .br-hov { position: absolute; left: 0; top: 0; display: none; pointer-events: none; outline: 1px solid #fff; outline-offset: -1px; mix-blend-mode: difference; }
-.br-sel { position: absolute; left: 0; top: 0; display: none; pointer-events: none; outline: 1px dashed var(--hi); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7); }
+.br-sel { position: absolute; left: 0; top: 0; display: none; pointer-events: none; outline: 1px solid var(--hi); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7); }
 .br-tip { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); padding: 6px 10px; background: var(--bg); border: 1px solid var(--line-2); color: var(--mid); pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity 0.15s; }
 .br.is-editing .br-tip { opacity: 1; }
 .br.is-editing .br-stage { cursor: crosshair; touch-action: none; }

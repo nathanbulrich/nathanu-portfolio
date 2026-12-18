@@ -527,6 +527,9 @@ export function mount(root: HTMLElement): () => void {
     Object.assign(h.style, { display: "block", width: b + "px", height: b + "px", transform: `translate(${c.x * b}px,${c.y * b}px)` });
   }
 
+  // Pressing on the canvas takes the keyboard back from any panel field, so B / E / V switch tools
+  const release = () => { const a = document.activeElement as HTMLElement | null; if (a && a !== document.body && root.contains(a)) a.blur(); };
+  on(stage, "pointerdown", release, true);
   on(stage, "pointerdown", (e: PointerEvent) => {
     if (!editing || e.button > 0) return;
     e.preventDefault();
@@ -615,7 +618,7 @@ export function mount(root: HTMLElement): () => void {
     if (e.key === "Alt") { altState(e); e.preventDefault(); return; }
     const el = e.target as HTMLElement;
     const own = () => { e.preventDefault(); e.stopImmediatePropagation(); };
-    if (el.closest?.("input,select,textarea")) return;
+    if (el.closest?.("input,select,textarea")) { if (e.key === "Escape" && root.contains(el)) el.blur(); return; } // Esc leaves a field
     if (el.closest?.("button") && (e.key === "Enter" || e.key === " ")) return;
     const k = e.key.toLowerCase(), mod = e.metaKey;
     if (mod && e.shiftKey && (k === "backspace" || k === "delete")) { own(); resetAll(); return; }
