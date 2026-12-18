@@ -77,27 +77,26 @@ export default function BitRot() {
           <div className="br-tip" data-br="tip" />
         </div>
 
-      </main>
-
-      <aside className="br-panel" aria-label="Controls">
-        <div className="br-dock">
-          <button className="br-btn br-resolve" data-br="toggle" aria-pressed="false">
-            <span>Resolve</span><kbd>↵</kbd>
-          </button>
-          <div className="br-tools" role="toolbar" aria-label="Pixel tools">
-            <button className="br-btn br-tool" data-tool="b" aria-pressed="false" title="Pencil (B)"><PixelIcon rows={ICONS.pencil} /><span>Pencil</span><kbd>B</kbd></button>
-            <button className="br-btn br-tool" data-tool="e" aria-pressed="false" title="Eraser (E)"><PixelIcon rows={ICONS.eraser} /><span>Eraser</span><kbd>E</kbd></button>
-            <button className="br-btn br-tool" data-tool="v" aria-pressed="false" title="Select (V)"><PixelIcon rows={ICONS.select} /><span>Select</span><kbd>V</kbd></button>
+        <div className="br-toolbar" role="toolbar" aria-label="Canvas tools">
+          <div className="br-seg">
+            <button className="br-btn" data-br="toBit" aria-pressed="true" title="Show the bitmap">Bit</button>
+            <button className="br-btn" data-br="toVec" aria-pressed="false" title="Resolve into the type (↵)">Resolve</button>
           </div>
+          <i className="br-div" />
+          <button className="br-btn br-tool" data-tool="b" aria-pressed="false" title="Pencil (B)"><PixelIcon rows={ICONS.pencil} /><span>Pencil</span><kbd>B</kbd></button>
+          <button className="br-btn br-tool" data-tool="e" aria-pressed="false" title="Eraser (E)"><PixelIcon rows={ICONS.eraser} /><span>Eraser</span><kbd>E</kbd></button>
+          <button className="br-btn br-tool" data-tool="v" aria-pressed="false" title="Select (V)"><PixelIcon rows={ICONS.select} /><span>Select</span><kbd>V</kbd></button>
           <div className="br-editbar">
+            <i className="br-div" />
             <button className="br-btn" data-br="undo">Undo</button>
             <button className="br-btn" data-br="redo">Redo</button>
             <button className="br-btn" data-br="clear">Clear</button>
-            <button className="br-btn" data-br="done">Done</button>
-            <p className="br-note"><span data-br="edn">No edits</span></p>
+            <button className="br-btn br-done" data-br="done">Done</button>
           </div>
         </div>
+      </main>
 
+      <aside className="br-panel" aria-label="Controls">
         <section className="br-sec">
           <h2>Source</h2>
           <div className="br-table">

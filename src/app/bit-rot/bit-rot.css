@@ -35,7 +35,7 @@
 .br small { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); }
 
 /* ---------- view: the plate fills it */
-.br-view { grid-area: view; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.br-view { grid-area: view; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .br-stage { position: relative; flex: 1; min-height: 0; background: var(--paper); overflow: hidden; cursor: default; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .br-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .br-reg { position: absolute; color: #3a3a3a; pointer-events: none; }
@@ -45,7 +45,7 @@
 .br-reg.br-r { right: 12px; bottom: 12px; }
 .br-hov { position: absolute; left: 0; top: 0; display: none; pointer-events: none; outline: 1px solid #fff; outline-offset: -1px; mix-blend-mode: difference; }
 .br-sel { position: absolute; left: 0; top: 0; display: none; pointer-events: none; outline: 1px dashed var(--hi); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7); }
-.br-tip { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 6px 10px; background: var(--bg); border: 1px solid var(--line-2); color: var(--mid); pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity 0.15s; }
+.br-tip { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); padding: 6px 10px; background: var(--bg); border: 1px solid var(--line-2); color: var(--mid); pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity 0.15s; }
 .br.is-editing .br-tip { opacity: 1; }
 .br.is-editing .br-stage { cursor: crosshair; touch-action: none; }
 .br.is-editing:not(.tool-v) .br-stage { cursor: cell; }
@@ -53,7 +53,6 @@
 
 /* ---------- panel: a stack of boxed spec tables */
 .br-panel { grid-area: panel; overflow-y: auto; overscroll-behavior: contain; background: var(--panel); border-right: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
-.br-dock { position: sticky; top: 0; z-index: 2; display: grid; gap: 8px; padding: 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
 
 .br-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 10px; background: var(--field); border: 1px solid var(--line-2); color: var(--hi); cursor: pointer; border-radius: 0; text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; }
 .br-btn:hover { border-color: var(--dim); }
@@ -61,19 +60,9 @@
 .br-btn[aria-pressed="true"] { background: var(--hi); border-color: var(--hi); color: var(--bg); }
 .br-btn[aria-pressed="true"] kbd { color: var(--bg); border-color: rgba(0, 0, 0, 0.35); }
 
-.br-resolve { min-height: 44px; justify-content: space-between; padding: 0 14px; font-size: 12px; }
-.br-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line-2); }
-.br-tool { flex-direction: column; gap: 6px; min-height: 64px; border: 0; border-right: 1px solid var(--line-2); padding: 8px 4px 6px; }
-.br-tool:last-child { border-right: 0; }
-.br-tool kbd { font-size: 9px; padding: 0 3px; }
-.br-editbar { display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line-2); }
-.br.is-editing .br-editbar { display: grid; }
-.br-editbar .br-btn { border: 0; border-right: 1px solid var(--line-2); min-height: 32px; font-size: 10px; padding: 0 4px; }
-.br-editbar .br-btn:nth-child(4) { border-right: 0; }
-.br-note { grid-column: 1 / -1; margin: 0; padding: 6px 10px; border-top: 1px solid var(--line-2); color: var(--dim); font-size: 11px; }
 
 .br-sec { padding: 14px 12px 4px; }
-.br-sec h2 { display: flex; gap: 10px; margin: 0 0 2px; font-size: 10px; font-weight: 400; text-transform: uppercase; letter-spacing: 0.12em; color: var(--hi); }
+.br-sec h2 { margin: 0 0 4px; font-family: "UnifrakturMaguntia", "Berkeley Mono", serif; font-size: 26px; line-height: 1.1; font-weight: 400; letter-spacing: 0; text-transform: none; color: #fff; }
 .br-table { margin: 0; }
 .br-row { display: flex; align-items: center; gap: 10px; min-height: 40px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .br-row:last-child { border-bottom: 0; }
@@ -136,9 +125,28 @@
 .br-keys dd { margin: 0; color: var(--mid); }
 .br-sec:last-child { padding-bottom: 20px; }
 
+/* ---------- floating toolbar, centred on the bottom of the canvas */
+.br-toolbar { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 4px; background: rgba(14, 14, 14, 0.92); border: 1px solid var(--line-2); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); max-width: calc(100% - 24px); white-space: nowrap; }
+.br-toolbar .br-btn { min-height: 40px; border-color: transparent; background: transparent; }
+.br-toolbar .br-btn:hover { border-color: var(--line-2); }
+.br-toolbar .br-btn[aria-pressed="true"] { background: var(--hi); border-color: var(--hi); color: var(--bg); }
+.br-toolbar .br-btn:disabled { border-color: transparent; }
+.br-seg { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line-2); }
+.br-seg .br-btn { min-height: 34px; min-width: 64px; }
+.br-div { width: 1px; align-self: stretch; margin: 4px 2px; background: var(--line-2); }
+.br-tool { gap: 7px; padding: 0 10px; }
+.br-tool kbd { font-size: 9px; padding: 0 3px; }
+.br-editbar { display: none; align-items: center; gap: 4px; }
+.br.is-editing .br-editbar { display: flex; }
+.br-done { color: var(--hi); }
+
 /* ---------- small screens: plate on top, controls scroll beneath */
 @media (max-width: 760px) {
   .br { grid-template-columns: minmax(0, 1fr); grid-template-rows: 52dvh minmax(0, 1fr); grid-template-areas: "view" "panel"; }
   .br-panel { border-right: 0; border-top: 1px solid var(--line); }
+  .br-toolbar { bottom: 10px; gap: 2px; }
+  .br-tool span, .br-tool kbd { display: none; }
+  .br-seg .br-btn { min-width: 0; }
+  .br-tip { bottom: 66px; }
 }
 @media (prefers-reduced-motion: reduce) { .br-tip { transition: none; } }

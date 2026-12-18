@@ -350,9 +350,8 @@ export function mount(root: HTMLElement): () => void {
   }
   function go(v: number) {
     target = v;
-    const btn = q("toggle");
-    btn.querySelector("span")!.textContent = v ? "Back to bitmap" : "Resolve";
-    btn.setAttribute("aria-pressed", String(!!v));
+    q("toBit").setAttribute("aria-pressed", String(!v));
+    q("toVec").setAttribute("aria-pressed", String(!!v));
     if (!raf) { last = 0; raf = requestAnimationFrame(tick); }
   }
 
@@ -376,8 +375,8 @@ export function mount(root: HTMLElement): () => void {
   }
   function edCount() {
     const n = edits.size;
-    q("edn").textContent = selR ? `${selR.x1 - selR.x0 + 1}×${selR.y1 - selR.y0 + 1} selected` : n ? `${n} px edited` : "No edits";
-    q("tip").textContent = TIP[tool];
+    const status = selR ? `${selR.x1 - selR.x0 + 1}×${selR.y1 - selR.y0 + 1} selected` : n ? `${n} px edited` : "";
+    q("tip").textContent = (status ? status + " · " : "") + TIP[tool];
     (q("undo") as HTMLButtonElement).disabled = !hist.length;
     (q("redo") as HTMLButtonElement).disabled = !redo.length;
     (q("clear") as HTMLButtonElement).disabled = !n;
@@ -558,7 +557,9 @@ export function mount(root: HTMLElement): () => void {
   on(q("redo"), "click", redoIt);
   on(q("done"), "click", () => setEditing(false));
   on(q("clear"), "click", () => { if (!edits.size) return; commit(); snap(); edits.clear(); selR = null; saveEdits(); repaint(); });
-  on(q("toggle"), "click", () => { if (editing) setEditing(false); go(target ? 0 : 1); });
+  const resolveTo = (v: number) => { if (editing) setEditing(false); go(v); };
+  on(q("toBit"), "click", () => resolveTo(0));
+  on(q("toVec"), "click", () => resolveTo(1));
 
   // Shortcuts follow Photoshop, Aseprite and Figma: B pencil, E eraser, V/M select, ⌥ drag copies
   on(window, "keydown", (e: KeyboardEvent) => {
@@ -573,7 +574,7 @@ export function mount(root: HTMLElement): () => void {
     if (mod && k === "d" && editing) { own(); deselect(); return; }
     if (mod || e.altKey) return;
     if (k === "b" || k === "e" || k === "v" || k === "m") { own(); setEditing(true, k === "m" ? "v" : (k as Tool)); return; }
-    if (!editing) { if (k === "enter") { own(); q("toggle").click(); } return; }
+    if (!editing) { if (k === "enter") { own(); resolveTo(target ? 0 : 1); } return; }
     if (k === "escape") { own(); if (selR) deselect(); else setEditing(false); return; }
     if (k === "enter") { own(); deselect(); return; }
     if ((k === "backspace" || k === "delete") && selR) { own(); delSel(); return; }
