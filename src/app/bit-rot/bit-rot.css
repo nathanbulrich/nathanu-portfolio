@@ -80,7 +80,7 @@
   --lstyle: normal;
   --lcolor: var(--dim);
   --hsize: 26px;      /* section heading size */
-  --ppad: 16px;       /* panel padding: its sides, top and bottom */
+  --ppad: 22px;       /* panel padding: its sides, top and bottom */
 }
 .br-sec { padding: 18px var(--ppad); display: grid; gap: var(--fgap); }
 .br-sec:first-child { padding-top: var(--ppad); }
