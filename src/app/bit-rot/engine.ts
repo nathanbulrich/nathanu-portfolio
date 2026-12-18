@@ -84,25 +84,22 @@ const rgb = (h: string) => {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
 const pad = (n: number) => String(n).padStart(3, "0");
-const isMac = () => /Mac|iP(hone|ad)/.test(navigator.platform || navigator.userAgent);
 
 export function shortcutList() {
-  const mac = typeof navigator !== "undefined" && isMac();
-  const MOD = mac ? "⌘" : "Ctrl+";
-  const ALT = mac ? "⌥" : "Alt+";
   return [
     ["B", "Pencil"],
     ["E", "Eraser"],
     ["V / M", "Select + move"],
-    [ALT + "Drag", "Duplicate selection"],
+    ["⌥ Drag", "Duplicate selection"],
     ["← ↑ → ↓", "Nudge 1 px · ⇧ 10 px"],
     ["⌫", "Clear selection"],
-    [MOD + "A", "Select all"],
-    [MOD + "D", "Deselect"],
-    [MOD + "Z", "Undo"],
-    [mac ? "⇧⌘Z" : "Ctrl+Y", "Redo"],
+    ["⌘A", "Select all"],
+    ["⌘D", "Deselect"],
+    ["⌘Z", "Undo"],
+    ["⇧⌘Z", "Redo"],
     ["Esc", "Deselect · exit edit"],
     ["↵", "Resolve"],
+    ["⇧⌘⌫", "Reset everything"],
   ] as const;
 }
 
@@ -595,9 +592,9 @@ export function mount(root: HTMLElement): () => void {
     const own = () => { e.preventDefault(); e.stopImmediatePropagation(); };
     if (el.closest?.("input,select,textarea")) return;
     if (el.closest?.("button") && (e.key === "Enter" || e.key === " ")) return;
-    const k = e.key.toLowerCase(), mod = e.metaKey || e.ctrlKey;
+    const k = e.key.toLowerCase(), mod = e.metaKey;
+    if (mod && e.shiftKey && (k === "backspace" || k === "delete")) { own(); resetAll(); return; }
     if (mod && k === "z") { own(); if (e.shiftKey) redoIt(); else undo(); return; }
-    if (mod && k === "y") { own(); redoIt(); return; }
     if (mod && k === "a" && editing) { own(); if (tool !== "v") setTool("v"); selectAll(); return; }
     if (mod && k === "d" && editing) { own(); deselect(); return; }
     if (mod || e.altKey) return;
@@ -786,6 +783,23 @@ export function mount(root: HTMLElement): () => void {
     x.fillStyle = S.paper; x.fillRect(0, 0, W, H); x.drawImage(bitmap(bc()), 0, 0);
     download(c.toDataURL("image/png"), `${slug()}-${S.cell}px.png`);
   });
+
+  // Back to the first visit: default word, face, size, colours and treatment, no edits, then the intro
+  async function resetAll() {
+    try { localStorage.removeItem(KEY); localStorage.removeItem(EDIT_KEY); } catch {}
+    if (editing) setEditing(false);
+    Object.assign(S, { ...DEFAULTS, g: [] });
+    fontIdx = Math.max(0, fonts.findIndex((f) => f.l === S.font));
+    ops = []; hist = []; redo = []; selR = null; float = null; edSig = "";
+    const up = q<HTMLInputElement>("upload"); if (up) up.value = "";
+    cancelAnimationFrame(raf); raf = 0;
+    syncUI(); edCount();
+    t = 1; target = 1;
+    q("bitSwitch").setAttribute("aria-checked", "false");
+    await build();
+    if (!alive) return;
+    window.setTimeout(() => { if (alive && !editing && target === 1 && t === 1) go(0); }, 600);
+  }
 
   // ---------- start
   let ro: ResizeObserver | null = null, rz = 0;

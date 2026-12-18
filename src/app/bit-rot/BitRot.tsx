@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { GOOGLE_FONTS_HREF, TREATMENTS, mount, shortcutList } from "./engine";
 import { mountDebug } from "./debug";
 import "./bit-rot.css";
@@ -54,12 +54,8 @@ const LABEL: Record<string, string> = { square: "Square", stitch: "Stitch", dot:
 
 export default function BitRot() {
   const root = useRef<HTMLDivElement>(null);
-  const [keys, setKeys] = useState<readonly (readonly [string, string])[]>([]);
 
   useEffect(() => {
-    // Platform-specific labels (⌘ vs Ctrl) are only known in the browser.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setKeys(shortcutList());
     if (!root.current) return;
     const stop = mount(root.current);
     const stopDebug = mountDebug(root.current);
@@ -177,7 +173,7 @@ export default function BitRot() {
         <section className="br-sec">
           <h2>Keys</h2>
           <dl className="br-keys">
-            {keys.map(([k, v]) => (
+            {shortcutList().map(([k, v]) => (
               <div key={k}>
                 <dt><kbd>{k}</kbd></dt>
                 <dd>{v}</dd>
