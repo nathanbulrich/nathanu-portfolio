@@ -64,15 +64,15 @@ export function SitePreview({ site }: Props) {
       },
       spring: { type: "spring", visualDuration: 0.45, bounce: 0.55 },
       inertia: {
-        x: [1, 0, 1.5, 0.05],
-        y: [1, 0, 1.5, 0.05],
-        max: [90, 0, 300, 5],
-        spring: { type: "spring", visualDuration: 0.45, bounce: 0.6 },
+        x: [2, 0, 4, 0.05],
+        y: [2, 0, 4, 0.05],
+        max: [320, 0, 800, 10],
+        spring: { type: "spring", visualDuration: 0.9, bounce: 0.75 },
       },
       pivot: { type: "anchor", default: "center" },
       angle: { type: "monitor", read: () => liveAngle.current, min: -30, max: 30, unit: "°" },
     },
-    { id: "site-preview-motion", persist: true },
+    { id: "site-preview-motion-v2", persist: true },
   );
 
   useMomentumTilt(
