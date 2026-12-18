@@ -57,30 +57,7 @@ const THR = 0.5;
 const GAP = 8; // % of a pixel left between squares
 const GRID = "#2a2a2a"; // neutral grey grid lines, whatever the ink or paper
 
-// The default mark: a sitting cat drawn in 1-bit pixels, set in front of the word on its baseline
-const CAT = [
-  "..#......#........",
-  "..##....##........",
-  "..##########......",
-  "..##########......",
-  ".###.####.###.....",
-  ".############.....",
-  ".#####..#####.....",
-  "..##########......",
-  "...########.......",
-  "....######........",
-  "...########.......",
-  "..##########......",
-  "..##########...##.",
-  ".############...##",
-  ".############...##",
-  ".############..##.",
-  ".#############.##.",
-  "..############.#..",
-  "..###.##.###.##...",
-];
-const CAT_W = CAT[0].length, CAT_H = CAT.length;
-const DEFAULTS = { text: "bit rot", font: "UnifrakturMaguntia", size: 100, width: 100, track: 0, weight: 400, case: "as", italic: false, faceOf: "UnifrakturMaguntia", cat: true, cell: 4, style: "square" as Treatment, ink: "#ff3b1f", paper: "#0a0a0a", g: [] as string[] };
+const DEFAULTS = { text: "bit rot", font: "UnifrakturMaguntia", size: 100, width: 100, track: 0, weight: 400, case: "as", italic: false, faceOf: "UnifrakturMaguntia", cell: 4, style: "square" as Treatment, ink: "#ff3b1f", paper: "#0a0a0a", g: [] as string[] };
 type State = typeof DEFAULTS;
 type NumKey = "size" | "width" | "track" | "weight";
 const KEY = "bitrot:v2";
@@ -180,23 +157,15 @@ export function mount(root: HTMLElement): () => void {
       const m = c.measureText(txt), tr = (S.track / 1000) * px * Math.max(0, chars.length - 1);
       return { l: m.actualBoundingBoxLeft, r: m.actualBoundingBoxRight + tr, a: m.actualBoundingBoxAscent, d: m.actualBoundingBoxDescent };
     };
-    // The cat stands as tall as the letters rise above the baseline, one cat-pixel of gap per three
-    const catU = (bx: { a: number }) => (S.cat ? bx.a / CAT_H : 0), catW = (bx: { a: number }) => (S.cat ? catU(bx) * (CAT_W + 3) : 0);
-    const b0 = box(200), bw = (b0.l + b0.r) * sx + catW(b0) || 1, bh = b0.a + b0.d || 1;
+    const b0 = box(200), bw = (b0.l + b0.r) * sx || 1, bh = b0.a + b0.d || 1;
     const px = 200 * Math.min((w * 0.84) / bw, (h * 0.6) / bh) * (S.size / 100);
-    const b = box(px), tw = (b.l + b.r) * sx, cw = catW(b), left = (w - (cw + tw)) / 2;
+    const b = box(px);
+    c.save();
+    c.translate(w / 2, 0);
+    c.scale(sx, 1);
+    const x = -(b.l + b.r) / 2 + b.l;
     const y = (h - (b.a + b.d)) / 2 + b.a;
     c.fillStyle = ink;
-    if (S.cat) {
-      const u = catU(b), top = y - CAT_H * u;
-      c.beginPath();
-      CAT.forEach((row, ry) => { for (let rx = 0; rx < CAT_W; rx++) if (row[rx] === "#") c.rect(left + rx * u, top + ry * u, u, u); });
-      c.fill();
-    }
-    c.save();
-    c.translate(left + cw, 0);
-    c.scale(sx, 1);
-    const x = b.l;
     if (!S.track) c.fillText(txt, x, y);
     else {
       const tr = (S.track / 1000) * px;
