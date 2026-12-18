@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { GOOGLE_FONTS_HREF, TREATMENTS, mount, shortcutList } from "./engine";
 import "./bit-rot.css";
@@ -69,12 +68,6 @@ export default function BitRot() {
       <link rel="stylesheet" href={GOOGLE_FONTS_HREF} precedence="default" />
 
       <main className="br-view">
-        <header className="br-strip br-top">
-          <div className="br-cell"><b>BIT ROT</b></div>
-          <div className="br-cell"><small>Proof</small><span data-br="mRef">P-004</span></div>
-          <div className="br-cell br-grow"><small>Typeface</small><span data-br="mFont">—</span></div>
-          <Link className="br-cell br-link" href="/">← nathanu.com</Link>
-        </header>
 
         <div className="br-stage" data-br="stage">
           <canvas data-br="cv" aria-label="Pixel rendering of the word" />
@@ -84,12 +77,6 @@ export default function BitRot() {
           <div className="br-tip" data-br="tip" />
         </div>
 
-        <footer className="br-strip br-bottom">
-          <div className="br-cell"><small>Grid</small><span data-br="mGrid">—</span></div>
-          <div className="br-cell"><small>Pixels lit</small><span data-br="mLit">—</span></div>
-          <div className="br-cell br-wide"><small>Cursor</small><span data-br="mCur">—</span></div>
-          <div className="br-cell br-grow"><small>State</small><span data-br="mState">Bitmap</span></div>
-        </footer>
       </main>
 
       <aside className="br-panel" aria-label="Controls">
@@ -112,7 +99,7 @@ export default function BitRot() {
         </div>
 
         <section className="br-sec">
-          <h2><span>01</span>Source</h2>
+          <h2>Source</h2>
           <div className="br-table">
             <label className="br-row br-row-stack">
               <small>Text</small>
@@ -131,14 +118,14 @@ export default function BitRot() {
             </div>
             <label className="br-row br-file">
               <small>Upload</small>
-              <span>.ttf .otf .woff <em>+</em></span>
+              <span><em>+</em></span>
               <input data-br="upload" type="file" accept=".ttf,.otf,.woff,.woff2,font/*" />
             </label>
           </div>
         </section>
 
         <section className="br-sec">
-          <h2><span>02</span>Raster</h2>
+          <h2>Raster</h2>
           <div className="br-table">
             <div className="br-row br-row-stack">
               <small>Pixel size</small>
@@ -164,7 +151,7 @@ export default function BitRot() {
         </section>
 
         <section className="br-sec">
-          <h2><span>03</span>Ink</h2>
+          <h2>Ink</h2>
           <div className="br-table">
             <label className="br-row br-swatch">
               <small>Ink</small>
@@ -176,15 +163,11 @@ export default function BitRot() {
               <input data-br="paper" type="color" />
               <span data-br="paperv" />
             </label>
-            <div className="br-row br-pair">
-              <button className="br-btn" data-br="swap">Swap</button>
-              <button className="br-btn" data-br="reset">Reset</button>
-            </div>
           </div>
         </section>
 
         <section className="br-sec">
-          <h2><span>04</span>Output</h2>
+          <h2>Output</h2>
           <div className="br-table">
             <div className="br-row br-triple">
               <button className="br-btn" data-br="savePng">PNG</button>
@@ -196,7 +179,7 @@ export default function BitRot() {
         </section>
 
         <section className="br-sec">
-          <h2><span>05</span>Keys</h2>
+          <h2>Keys</h2>
           <dl className="br-table br-keys">
             {keys.map(([k, v]) => (
               <div className="br-row" key={k}>

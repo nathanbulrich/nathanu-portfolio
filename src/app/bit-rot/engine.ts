@@ -101,6 +101,7 @@ export function shortcutList() {
 
 export function mount(root: HTMLElement): () => void {
   const q = <T extends HTMLElement = HTMLElement>(k: string) => root.querySelector<T>(`[data-br="${k}"]`) as T;
+  const setT = (k: string, v: string) => { const el = root.querySelector<HTMLElement>(`[data-br="${k}"]`); if (el) el.textContent = v; };
   const qa = (sel: string) => Array.from(root.querySelectorAll<HTMLElement>(sel));
   const offs: (() => void)[] = [];
   const on = <K extends keyof HTMLElementEventMap>(el: HTMLElement | Window, ev: K | string, fn: (e: HTMLElementEventMap[K]) => void, opts?: boolean | AddEventListenerOptions) => {
@@ -158,7 +159,6 @@ export function mount(root: HTMLElement): () => void {
     cv.height = H;
     src = mk(W, H);
     textPlate(ctx(src), W, H, f, txt, S.ink);
-    q("mFont").textContent = f.l;
     refresh();
   }
 
@@ -188,9 +188,8 @@ export function mount(root: HTMLElement): () => void {
 
   function meta() {
     const { gw, gh } = gdim();
-    q("mGrid").textContent = `${S.cell} px · ${gw}×${gh}`;
-    q("mLit").textContent = (lit.get(bc()) || 0).toLocaleString();
-    q("mRef").textContent = `P-${String(S.cell).padStart(3, "0")}`;
+    setT("mGrid", `${S.cell} px · ${gw}×${gh}`);
+    setT("mLit", (lit.get(bc()) || 0).toLocaleString());
   }
 
   function cover(cell: number): Cov {
@@ -337,7 +336,7 @@ export function mount(root: HTMLElement): () => void {
     if (raf && tq === shown) return;
     shown = tq;
     frame(ease(tq));
-    q("mState").textContent = tq <= 0 ? "Bitmap" : tq >= 1 ? "Vector" : `${target ? "Resolving" : "Rasterising"} · ${curPx} px`;
+    setT("mState", tq <= 0 ? "Bitmap" : tq >= 1 ? "Vector" : `${target ? "Resolving" : "Rasterising"} · ${curPx} px`);
   }
   function tick(now: number) {
     if (!alive) return;
@@ -484,7 +483,7 @@ export function mount(root: HTMLElement): () => void {
     const c = cellAt(e), h = q("hov");
     stage.classList.toggle("is-over", tool === "v" && inSel(c));
     const r = cv.getBoundingClientRect(), b = bc() / dpr;
-    q("mCur").textContent = `x ${pad(Math.floor((e.clientX - r.left) / b))}  y ${pad(Math.floor((e.clientY - r.top) / b))}`;
+    setT("mCur", `x ${pad(Math.floor((e.clientX - r.left) / b))}  y ${pad(Math.floor((e.clientY - r.top) / b))}`);
     if (!editing || !c || tool === "v") { h.style.display = "none"; return; }
     Object.assign(h.style, { display: "block", width: b + "px", height: b + "px", transform: `translate(${c.x * b}px,${c.y * b}px)` });
   }
@@ -534,7 +533,7 @@ export function mount(root: HTMLElement): () => void {
   });
   on(stage, "pointerup", () => { if (editing) endStroke(); });
   on(stage, "pointercancel", endStroke);
-  on(stage, "pointerleave", () => { q("mCur").textContent = "—"; q("hov").style.display = "none"; });
+  on(stage, "pointerleave", () => { setT("mCur", "—"); q("hov").style.display = "none"; });
 
   function setTool(k: Tool) {
     if (k !== "v") deselect();
@@ -622,8 +621,6 @@ export function mount(root: HTMLElement): () => void {
   qa("[data-style]").forEach((b) => on(b, "click", () => { S.style = b.dataset.style as Treatment; save(); syncUI(); refresh(); }));
   on(q("ink"), "input", (e: Event) => { S.ink = (e.target as HTMLInputElement).value; save(); syncUI(); build(); });
   on(q("paper"), "input", (e: Event) => { S.paper = (e.target as HTMLInputElement).value; save(); syncUI(); shown = -1; draw(); });
-  on(q("swap"), "click", () => { [S.ink, S.paper] = [S.paper, S.ink]; save(); syncUI(); build(); });
-  on(q("reset"), "click", () => { Object.assign(S, DEFAULTS, { g: S.g }); fontIdx = 0; save(); syncUI(); build(); });
 
   function addGoogle(name: string) {
     return new Promise<boolean>((res) => {
