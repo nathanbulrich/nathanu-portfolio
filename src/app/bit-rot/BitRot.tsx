@@ -20,7 +20,7 @@ function PixelIcon({ rows, size = 16 }: { rows: string[]; size?: number }) {
   );
 }
 
-// A small sample of each treatment, drawn on a 6×6 grid
+// A small sample of each treatment on a 6×6 grid: square, stitch and dot fill it; the rest show a ramp
 function TreatmentIcon({ kind }: { kind: string }) {
   const cells = Array.from({ length: 36 }, (_, i) => ({ x: i % 6, y: Math.floor(i / 6) }));
   const ramp = (x: number, y: number) => (x + y) / 10; // coverage rises toward the corner
@@ -28,9 +28,9 @@ function TreatmentIcon({ kind }: { kind: string }) {
     <svg viewBox="0 0 24 24" width={18} height={18} aria-hidden="true" shapeRendering={kind === "square" || kind === "dither" ? "crispEdges" : undefined}>
       {cells.map(({ x, y }) => {
         const k = `${x}-${y}`, X = x * 4, Y = y * 4, v = ramp(x, y);
-        if (kind === "square") return v > 0.45 ? <rect key={k} x={X + 0.5} y={Y + 0.5} width={3} height={3} fill="currentColor" /> : null;
-        if (kind === "stitch") return v > 0.45 ? <path key={k} d={`M${X + 0.8} ${Y + 0.8}l2.4 2.4M${X + 3.2} ${Y + 0.8}l-2.4 2.4`} stroke="currentColor" strokeWidth={0.9} /> : null;
-        if (kind === "dot") return v > 0.45 ? <circle key={k} cx={X + 2} cy={Y + 2} r={1.6} fill="currentColor" /> : null;
+        if (kind === "square") return <rect key={k} x={X + 0.5} y={Y + 0.5} width={3} height={3} fill="currentColor" />;
+        if (kind === "stitch") return <path key={k} d={`M${X + 0.8} ${Y + 0.8}l2.4 2.4M${X + 3.2} ${Y + 0.8}l-2.4 2.4`} stroke="currentColor" strokeWidth={0.9} />;
+        if (kind === "dot") return <circle key={k} cx={X + 2} cy={Y + 2} r={1.6} fill="currentColor" />;
         if (kind === "halftone") return <circle key={k} cx={X + 2} cy={Y + 2} r={0.3 + 1.7 * Math.min(1, v)} fill="currentColor" />;
         if (kind === "dither") return v > [0, 0.5, 0.75, 0.25][(x & 1) * 2 + (y & 1)] ? <rect key={k} x={X} y={Y} width={4} height={4} fill="currentColor" /> : null;
         const h = 3.4 * Math.min(1, v);
