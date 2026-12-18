@@ -28,13 +28,16 @@ export interface MomentumTiltSettings {
   mass: number;
   /** CSS transform-origin. */
   pivot: string;
-  /** Pixels of x/y offset per px/ms of cursor velocity. */
+  /**
+   * How much of the inertial drift to show on each axis (0 = locked to the
+   * cursor, 1 = full physics). The card is a mass pulled toward the cursor by
+   * the travel spring: it lags while the cursor moves, then coasts past and
+   * springs back when the cursor stops.
+   */
   travelX: number;
   travelY: number;
-  /** Soft limit for the offset, in px. */
+  /** Soft limit for how far the card can drift from the cursor, in px. */
   maxTravel: number;
-  /** Trail behind the cursor instead of leading ahead of it. */
-  trail: boolean;
   travelStiffness: number;
   travelDamping: number;
   travelMass: number;
@@ -96,8 +99,11 @@ export function useMomentumTilt(
     const z: Axis = { angle: 0, vel: 0 };
     const rx: Axis = { angle: 0, vel: 0 };
     const ry: Axis = { angle: 0, vel: 0 };
-    const tx: Axis = { angle: 0, vel: 0 };
-    const ty: Axis = { angle: 0, vel: 0 };
+    // The card's own position in screen space (angle = px, vel = px/s).
+    const px: Axis = { angle: 0, vel: 0 };
+    const py: Axis = { angle: 0, vel: 0 };
+    let cursorX = 0;
+    let cursorY = 0;
     let momentumX = 0;
     let momentumY = 0;
     let lastX: number | null = null;
@@ -110,9 +116,12 @@ export function useMomentumTilt(
       const el = targetRef.current;
       if (!el) return;
       const s = settingsRef.current;
+      const on = s.enabled ? 1 : 0;
+      const offsetX = on * soft((px.angle - cursorX) * s.travelX, s.maxTravel);
+      const offsetY = on * soft((py.angle - cursorY) * s.travelY, s.maxTravel);
       el.style.transformOrigin = s.pivot;
       el.style.transform =
-        `translate3d(${tx.angle.toFixed(2)}px, ${ty.angle.toFixed(2)}px, 0) ` +
+        `translate3d(${offsetX.toFixed(2)}px, ${offsetY.toFixed(2)}px, 0) ` +
         `perspective(${s.perspective}px) rotateX(${rx.angle.toFixed(3)}deg) ` +
         `rotateY(${ry.angle.toFixed(3)}deg) rotateZ(${z.angle.toFixed(3)}deg)`;
       if (angleRef) angleRef.current = z.angle;
@@ -134,9 +143,6 @@ export function useMomentumTilt(
       const targetY = on * soft(sign * momentumX * s.tilt3d, s.maxTilt3d);
       const targetX = on * soft(-sign * momentumY * s.tilt3d, s.maxTilt3d);
 
-      const lead = (s.trail ? -1 : 1) * on;
-      const targetTx = lead * soft(momentumX * s.travelX, s.maxTravel);
-      const targetTy = lead * soft(momentumY * s.travelY, s.maxTravel);
       const travelSpring = {
         stiffness: s.travelStiffness,
         damping: s.travelDamping,
@@ -148,8 +154,8 @@ export function useMomentumTilt(
         stepSpring(z, targetZ, dt, s);
         stepSpring(ry, targetY, dt, s);
         stepSpring(rx, targetX, dt, s);
-        stepSpring(tx, targetTx, dt, travelSpring);
-        stepSpring(ty, targetTy, dt, travelSpring);
+        stepSpring(px, cursorX, dt, travelSpring);
+        stepSpring(py, cursorY, dt, travelSpring);
         elapsed -= dt;
       }
       apply();
@@ -157,9 +163,16 @@ export function useMomentumTilt(
       const settled =
         Math.abs(momentumX) < 0.001 &&
         Math.abs(momentumY) < 0.001 &&
-        [z, rx, ry, tx, ty].every((a) => Math.abs(a.angle) < REST && Math.abs(a.vel) < REST);
+        [z, rx, ry].every((a) => Math.abs(a.angle) < REST && Math.abs(a.vel) < REST) &&
+        Math.abs(px.angle - cursorX) < 0.1 &&
+        Math.abs(py.angle - cursorY) < 0.1 &&
+        Math.abs(px.vel) < 1 &&
+        Math.abs(py.vel) < 1;
       if (settled) {
-        for (const a of [z, rx, ry, tx, ty]) a.angle = a.vel = 0;
+        for (const a of [z, rx, ry]) a.angle = a.vel = 0;
+        px.angle = cursorX;
+        py.angle = cursorY;
+        px.vel = py.vel = 0;
         momentumX = momentumY = 0;
         apply();
         frame = null;
@@ -186,6 +199,13 @@ export function useMomentumTilt(
           kick();
         }
       }
+      if (lastX == null) {
+        // First sample: start the card where the cursor is.
+        px.angle = e.clientX;
+        py.angle = e.clientY;
+      }
+      cursorX = e.clientX;
+      cursorY = e.clientY;
       lastX = e.clientX;
       lastY = e.clientY;
       lastT = t;
