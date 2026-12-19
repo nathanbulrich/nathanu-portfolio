@@ -58,7 +58,7 @@ const GAP = 8; // % of a pixel left between squares
 const GRID = "#2a2a2a"; // fallback for the --grid token: neutral grey lines, whatever the ink or paper
 
 const WEIGHT_NAMES: Record<number, string> = { 100: "Thin", 200: "ExtraLight", 300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black" };
-const DEFAULTS = { text: "bit rot", font: "UnifrakturMaguntia", size: 200, lh: 0, track: 0, mode: "w", box: 0, bh: 0, align: "center", weight: 400, italic: false, faceOf: "UnifrakturMaguntia", cell: 4, style: "square" as Treatment, ink: "#ff3b1f", paper: "#0a0a0a", g: [] as string[] };
+const DEFAULTS = { text: "bit rot", font: "UnifrakturMaguntia", size: 200, lh: 0, track: 0, mode: "w", box: 0, bh: 0, align: "center", weight: 400, italic: false, faceOf: "UnifrakturMaguntia", cell: 4, style: "square" as Treatment, ink: "#ff3b1f", paper: "#000000", g: [] as string[] };
 type State = typeof DEFAULTS;
 type NumKey = "size" | "lh" | "track" | "box" | "bh";
 // Fields that read "Auto" when empty (stored as 0)
@@ -393,8 +393,9 @@ export function mount(root: HTMLElement): () => void {
     cx.strokeStyle = getComputedStyle(root).getPropertyValue("--grid").trim() || GRID;
     cx.lineWidth = 1;
     cx.beginPath();
-    for (let x = 0; x <= W; x += cell) { const p = Math.round(x) + 0.5; cx.moveTo(p, 0); cx.lineTo(p, H); }
-    for (let y = 0; y <= H; y += cell) { const p = Math.round(y) + 0.5; cx.moveTo(0, p); cx.lineTo(W, p); }
+    // No lines on the canvas edges: they would double the 1px panel border
+    for (let x = cell; x < W; x += cell) { const p = Math.round(x) + 0.5; cx.moveTo(p, 0); cx.lineTo(p, H); }
+    for (let y = cell; y < H; y += cell) { const p = Math.round(y) + 0.5; cx.moveTo(0, p); cx.lineTo(W, p); }
     cx.stroke();
     cx.restore();
   }

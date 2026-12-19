@@ -1,23 +1,24 @@
 /* Bit Rot — a neutral spec-sheet instrument. The only colour on the page is the type on the plate. */
 .br {
   /* Design system colours (the ink and paper are the user's, set in the panel) */
-  --bg: #0a0a0a;        /* canvas around the type, app background */
-  --panel: #0c0c0c;     /* left panel */
-  --field: #111111;     /* fields, lists */
-  --float: #0e0e0e;     /* floating toolbar and debug box */
+  --bg: #000000;        /* app background */
+  --panel: #000000;     /* left panel */
+  --field: #000000;     /* fields, lists */
+  --field-hover: #0a0a0a; /* field background on hover */
+  --float: #0f0f0f;     /* floating toolbar and debug box */
   --press: #161616;     /* button hover fill */
-  --pick: #1a1a1a;      /* highlighted list row */
-  --line: #232323;      /* panel edges, quiet borders */
-  --line-2: #2f2f2f;    /* field borders, slider ticks */
-  --line-3: #3a3a3a;    /* field border on hover */
-  --grid: #2a2a2a;      /* pixel grid lines on the canvas */
-  --head: #ffffff;      /* section headings */
-  --hi: #e6e6e6;        /* filled values, selected */
-  --mid: #9b9b9b;       /* body text, hover */
-  --dim: #6a6a6a;       /* labels, empty states */
+  --pick: #1c1c1c;      /* highlighted list row */
+  --line: #1a1a1a;      /* panel edges, quiet borders */
+  --line-2: #1c1c1c;    /* field borders, slider ticks */
+  --line-3: #212121;    /* field border on hover */
+  --grid: #121212;      /* pixel grid lines on the canvas */
+  --head: #f2f2f2;      /* section headings */
+  --hi: #f2f2f2;        /* filled values, selected */
+  --mid: #7d7d7d;       /* body text, hover */
+  --dim: #454545;       /* labels, empty states */
   --off: #3e3e3e;       /* unselected icons and choices */
   --disabled: #4a4a4a;  /* disabled buttons */
-  --paper: #0a0a0a;
+  --paper: #000000;
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -44,6 +45,10 @@
 .br small { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); }
 
 /* ---------- view: the plate fills it */
+/* The edge between panel and canvas: one device pixel on any screen (a 1px line scaled to fit) */
+.br-view::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; z-index: 4; width: 1px; background: var(--line); transform-origin: 0 0; pointer-events: none; }
+@media (min-resolution: 2dppx) { .br-view::before { transform: scaleX(0.5); } }
+@media (min-resolution: 3dppx) { .br-view::before { transform: scaleX(0.3334); } }
 .br-view { grid-area: view; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .br-stage { position: relative; flex: 1; min-height: 0; background: var(--paper); overflow: hidden; cursor: default; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .br-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -57,7 +62,7 @@
 .br.tool-v.is-alt .br-stage.is-over { cursor: copy; }
 
 /* ---------- panel: a stack of boxed spec tables */
-.br-panel { font-size: 13px; grid-area: panel; overflow-y: auto; overscroll-behavior: contain; background: var(--panel); border-right: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+.br-panel { font-size: 13px; grid-area: panel; overflow-y: auto; overscroll-behavior: contain; background: var(--panel); scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
 
 .br-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 10px; background: var(--field); border: 1px solid var(--line-2); color: var(--hi); cursor: pointer; border-radius: 0; text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; }
 .br-btn:hover { border-color: var(--dim); }
@@ -97,7 +102,7 @@
 .br-c,
 .br-g { width: 100%; height: var(--h); background: var(--field); border: 1px solid var(--line-2); border-radius: 0; color: var(--hi); font-size: 13px; }
 .br-c { display: flex; align-items: center; padding: 0 10px; outline: none; }
-.br-c:hover, .br-g:hover { border-color: var(--line-3); }
+.br-c:hover, .br-g:hover { border-color: var(--line-3); background-color: var(--field-hover); }
 .br-c:focus, .br-c:focus-within, .br-g:focus-within { border-color: var(--dim); }
 .br input.br-search { cursor: text; }
 .br select.br-c, .br .br-search { appearance: none; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--mid) 50%), linear-gradient(135deg, var(--mid) 50%, transparent 50%); background-position: calc(100% - 15px) 50%, calc(100% - 11px) 50%; background-size: 4px 4px; background-repeat: no-repeat; padding-right: 28px; }
@@ -221,9 +226,11 @@
 /* ---------- small screens: plate on top, controls scroll beneath */
 @media (max-width: 760px) {
   .br { grid-template-columns: minmax(0, 1fr); grid-template-rows: 52dvh minmax(0, 1fr); grid-template-areas: "view" "panel"; }
-  .br-panel { border-right: 0; border-top: 1px solid var(--line); }
+  .br-panel { border-top: 1px solid var(--line); }
+  .br-view::before { display: none; } /* stacked: the panel has its own top edge */
   .br-toolbar { bottom: 10px; gap: 2px; }
   .br-tool span, .br-tool kbd { display: none; }
   .br-tip { bottom: 66px; }
 }
 @media (prefers-reduced-motion: reduce) { .br-tip, .br-track, .br-knob { transition: none; } }
+
