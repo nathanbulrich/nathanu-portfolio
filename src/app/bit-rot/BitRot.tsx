@@ -44,13 +44,12 @@ function TreatmentIcon({ kind }: { kind: string }) {
 // Type controls: drag a field or its label left/right to change it, click to type; ↑↓ step, ⇧ ×10
 const NUMS = [
   { k: "size", l: "Size", u: "px", min: 4, max: 1200, step: 1 },
-  { k: "weight", l: "Weight", u: "", min: 100, max: 900, step: 100 },
   { k: "lh", l: "Line height", u: "%", min: 50, max: 400, step: 1, auto: true },
   { k: "track", l: "Letter spacing", u: "%", min: -50, max: 200, step: 0.5 },
-  { k: "box", l: "Width", u: "px", min: 10, max: 4000, step: 1, auto: true },
+  { k: "box", l: "Width", u: "px", min: 10, max: 4000, step: 1 },
+  { k: "bh", l: "Height", u: "px", min: 10, max: 4000, step: 1 },
 ];
 const ALIGN = [["left", "Align left", "M1 2h12M1 6h8M1 10h12"], ["center", "Align centre", "M1 2h12M3 6h8M1 10h12"], ["right", "Align right", "M1 2h12M5 6h8M1 10h12"]];
-const CASES = [["as", "Off", "As typed"], ["upper", "ABC", "Uppercase"], ["lower", "abc", "Lowercase"], ["title", "Abc", "Title case"]];
 function Num({ k, l, u, min, max, step, auto }: { k: string; l: string; u: string; min: number; max: number; step: number; auto?: boolean }) {
   return (
     <div className="br-f">
@@ -141,21 +140,25 @@ export default function BitRot() {
           <h2>type</h2>
           <div className="br-pair">
             <Num {...NUMS[0]} />
+            <label className="br-f">
+              <span className="br-l">Weight</span>
+              <select className="br-c" data-br="weight" />
+            </label>
+          </div>
+          <div className="br-pair">
             <Num {...NUMS[1]} />
-          </div>
-          <div className="br-pair">
             <Num {...NUMS[2]} />
-            <Num {...NUMS[3]} />
+          </div>
+          <div className="br-f">
+            <span className="br-l">Resizing</span>
+            <div className="br-g br-seg">
+              <button data-mode="w" aria-pressed="false">Auto width</button>
+              <button data-mode="h" aria-pressed="false">Auto height</button>
+            </div>
           </div>
           <div className="br-pair">
+            <Num {...NUMS[3]} />
             <Num {...NUMS[4]} />
-            <div className="br-f">
-              <span className="br-l">Kerning</span>
-              <div className="br-g br-seg">
-                <button data-kern="1" aria-pressed="false">On</button>
-                <button data-kern="0" aria-pressed="false">Off</button>
-              </div>
-            </div>
           </div>
           <div className="br-f">
             <span className="br-l">Align</span>
@@ -165,12 +168,6 @@ export default function BitRot() {
                   <svg viewBox="0 0 14 12" width={14} height={12} aria-hidden="true"><path d={d} stroke="currentColor" strokeWidth={1.5} /></svg>
                 </button>
               ))}
-            </div>
-          </div>
-          <div className="br-f">
-            <span className="br-l">Case</span>
-            <div className="br-g br-seg">
-              {CASES.map(([k, l, t]) => <button key={k} data-case={k} aria-pressed="false" title={t}>{l}</button>)}
             </div>
           </div>
         </section>

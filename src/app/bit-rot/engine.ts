@@ -57,9 +57,10 @@ const THR = 0.5;
 const GAP = 8; // % of a pixel left between squares
 const GRID = "#2a2a2a"; // neutral grey grid lines, whatever the ink or paper
 
-const DEFAULTS = { text: "bit rot", font: "UnifrakturMaguntia", size: 200, lh: 0, track: 0, box: 0, align: "center", kern: true, weight: 400, case: "as", italic: false, faceOf: "UnifrakturMaguntia", cell: 4, style: "square" as Treatment, ink: "#ff3b1f", paper: "#0a0a0a", g: [] as string[] };
+const WEIGHT_NAMES: Record<number, string> = { 100: "Thin", 200: "ExtraLight", 300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black" };
+const DEFAULTS = { text: "bit rot", font: "UnifrakturMaguntia", size: 200, lh: 0, track: 0, mode: "w", box: 0, bh: 0, align: "center", weight: 400, italic: false, faceOf: "UnifrakturMaguntia", cell: 4, style: "square" as Treatment, ink: "#ff3b1f", paper: "#0a0a0a", g: [] as string[] };
 type State = typeof DEFAULTS;
-type NumKey = "size" | "lh" | "track" | "box" | "weight";
+type NumKey = "size" | "lh" | "track" | "box" | "bh";
 // Fields that read "Auto" when empty (stored as 0)
 const AUTO: NumKey[] = ["lh", "box"];
 const KEY = "bitrot:v3"; // v3: Figma-style type values (size in px, letter spacing in %)
@@ -143,26 +144,22 @@ export function mount(root: HTMLElement): () => void {
   // ---------- rendering
   // The face as set in the Type section: weight overrides the face (synthesised where missing); italic follows the face
   const face = (f: Font): Font => ({ ...f, w: S.weight || f.w, s: S.italic ? "italic" : f.s });
-  function cased(txt: string) {
-    if (S.case === "upper") return txt.toUpperCase();
-    if (S.case === "lower") return txt.toLowerCase();
-    if (S.case === "title") return txt.toLowerCase().replace(/(^|\s)(\S)/g, (_, a, b) => a + b.toUpperCase());
-    return txt;
-  }
+  const cased = (txt: string) => txt;
   // Width scales horizontally, tracking adds space between glyphs (in thousandths of an em),
   // size scales the fit-to-canvas size. Glyphs are placed one by one only when tracked, so
   // ligatures and kerning stay intact otherwise.
   // Set like Figma: size in px, letter spacing in % of the size, line height Auto (the face's own)
   // or %, kerning on or off, and a text box that is Auto width or a fixed width the lines wrap to,
   // aligned left, centre or right inside it. The block is centred on the canvas.
-  let blockW = 0;
+  // Resizing, as in Figma: Auto width keeps each paragraph on one line; Auto height wraps to a
+  // fixed width and grows downward; a typed height fixes the box (mode "fixed"), lines set from its top.
+  let blockW = 0, blockH = 0;
   function textPlate(c: CanvasRenderingContext2D, w: number, h: number, f0: Font, raw: string, ink: string) {
     const f = face(f0), txt = cased(raw), px = Math.max(1, S.size * dpr), tr = (S.track / 100) * px;
     c.font = fontStr(f, px);
-    try { (c as CanvasRenderingContext2D & { fontKerning: string }).fontKerning = S.kern ? "normal" : "none"; } catch {}
+    try { (c as CanvasRenderingContext2D & { fontKerning: string }).fontKerning = "normal"; } catch {}
     const meas = (str: string) => { const n = Array.from(str).length; return c.measureText(str).width + tr * Math.max(0, n - 1); };
-    // Lines: wrap on spaces to the box width when it is fixed
-    const maxW = S.box ? S.box * dpr : Infinity, lines: string[] = [];
+    const maxW = S.mode !== "w" && S.box ? S.box * dpr : Infinity, lines: string[] = [];
     for (const para of txt.split("\n")) {
       let cur = "";
       for (const word of para.split(" ")) {
@@ -173,8 +170,9 @@ export function mount(root: HTMLElement): () => void {
     }
     const fm = c.measureText("Hg"), fa = fm.fontBoundingBoxAscent || px * 0.8, fd = fm.fontBoundingBoxDescent || px * 0.2;
     const lh = S.lh ? (S.lh / 100) * px : fa + fd;
-    const widths = lines.map(meas), bw = S.box ? maxW : Math.max(1, ...widths), bh = lh * lines.length;
-    blockW = bw;
+    const widths = lines.map(meas), bw = maxW < Infinity ? maxW : Math.max(1, ...widths);
+    const bh = S.mode === "fixed" && S.bh ? S.bh * dpr : lh * lines.length;
+    blockW = bw; blockH = bh;
     const bx = (w - bw) / 2, by = (h - bh) / 2;
     c.fillStyle = ink;
     lines.forEach((ln, i) => {
@@ -185,6 +183,45 @@ export function mount(root: HTMLElement): () => void {
       Array.from(ln).forEach((ch, k) => { c.fillText(ch, x + c.measureText(pre).width + tr * k, y); pre += ch; });
     });
     pk = px / 100;
+    showDims();
+  }
+  // W and H always show the text box, measured or set
+  function showDims() {
+    const set = (k: string, v: number) => { const el = root.querySelector<HTMLInputElement>(`[data-num="${k}"]`); if (el && document.activeElement !== el) el.value = String(Math.round(v)); };
+    set("box", S.mode === "w" ? blockW / dpr : S.box);
+    set("bh", S.mode === "fixed" ? S.bh : blockH / dpr);
+  }
+  // Weights each family really has, found by asking Google Fonts for each one; uploads have their own
+  const wcache = new Map<string, number[]>(), wpend = new Set<string>();
+  const wkey = (f: Font) => f.fam + "|" + f.s;
+  function weights(f: Font): number[] { return wcache.get(wkey(f)) || [f.w]; }
+  async function probeWeights(f: Font) {
+    const key = wkey(f);
+    if (wcache.has(key) || wpend.has(key) || f.fam.startsWith("Uploaded ")) return;
+    wpend.add(key);
+    const fam = encodeURIComponent(f.fam).replace(/%20/g, "+"), it = f.s === "italic";
+    const ws = [100, 200, 300, 400, 500, 600, 700, 800, 900];
+    const ok = await Promise.all(ws.map((w) => fetch(`https://fonts.googleapis.com/css2?family=${fam}:${it ? `ital,wght@1,${w}` : `wght@${w}`}`).then((r) => r.ok, () => false)));
+    const have = ws.filter((_, i) => ok[i]);
+    wpend.delete(key);
+    if (!have.length) return; // offline or not a Google family: keep the face's own weight
+    wcache.set(key, have);
+    const l = document.createElement("link");
+    l.rel = "stylesheet";
+    l.href = `https://fonts.googleapis.com/css2?family=${fam}:${it ? "ital,wght@" + have.map((w) => "1," + w).join(";") : "wght@" + have.join(";")}&display=swap`;
+    document.head.appendChild(l);
+    if (!alive) return;
+    if (wkey(fonts[fontIdx] || fonts[0]) === key) { fillWeights(); build(); }
+  }
+  function fillWeights() {
+    const el = root.querySelector<HTMLSelectElement>('[data-br="weight"]');
+    const f = fonts[fontIdx] || fonts[0];
+    if (!el || !f) return;
+    const ws = weights(f);
+    if (!ws.includes(S.weight)) { S.weight = ws.reduce((a, b) => (Math.abs(b - S.weight) < Math.abs(a - S.weight) ? b : a)); save(); }
+    el.innerHTML = "";
+    for (const w of ws) el.add(new Option(WEIGHT_NAMES[w] || String(w), String(w), false, w === S.weight));
+    el.disabled = ws.length < 2;
   }
   // Plate units: the type's size / 100, measured from the canvas centre
   let pk = 1;
@@ -218,6 +255,7 @@ export function mount(root: HTMLElement): () => void {
     const n = ++buildN, f = fonts[fontIdx] || fonts[0], txt = S.text.trim() || " ";
     // A newly picked face brings its own weight and style into the Type controls
     if (S.faceOf !== f.l) { S.faceOf = f.l; S.weight = f.w; S.italic = f.s === "italic"; save(); syncUI(); }
+    fillWeights(); probeWeights(f);
     try { await document.fonts.load(fontStr(face(f), 100), cased(txt)); } catch {}
     if (n !== buildN || !alive) return;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -672,9 +710,8 @@ export function mount(root: HTMLElement): () => void {
     qa("[data-style]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.style === S.style)));
     setT("stylev", S.style[0].toUpperCase() + S.style.slice(1));
     qa("[data-num]").forEach((el) => { const k = el.dataset.num as NumKey; if (document.activeElement !== el) (el as HTMLInputElement).value = AUTO.includes(k) && !S[k] ? "" : String(S[k]); });
-    qa("[data-kern]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.kern === "1") === S.kern)));
+    qa("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === S.mode)));
     qa("[data-align]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.align === S.align)));
-    qa("[data-case]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.case === S.case)));
     root.style.setProperty("--paper", S.paper);
   }
   // The slider's max is the number of pixel steps, one tick each (--r-n in bit-rot.css)
@@ -764,23 +801,30 @@ export function mount(root: HTMLElement): () => void {
     return Math.min(+el.max, Math.max(+el.min, Math.round(v / st) * st));
   };
   // Where an Auto field starts when you nudge or drag it
-  const base = (k: NumKey) => S[k] || (k === "lh" ? 120 : k === "box" ? Math.round(blockW / dpr) : 0);
+  const base = (k: NumKey) => (k === "box" && S.mode === "w") || (k === "bh" && S.mode !== "fixed") ? Math.round((k === "box" ? blockW : blockH) / dpr) : S[k] || (k === "lh" ? 120 : 0);
+  // Setting a width wraps the text (Auto height); setting a height fixes the box, as in Figma
+  const setNum = (k: NumKey, v: number) => { S[k] = v; if (k === "box" && S.mode === "w") S.mode = "h"; if (k === "bh") S.mode = "fixed"; };
   qa("[data-num]").forEach((el) => {
     const inp = el as HTMLInputElement, k = inp.dataset.num as NumKey, auto = AUTO.includes(k);
     on(inp, "input", () => {
       if (inp.value === "" && auto) { S[k] = 0; retype(); return; }
       if (inp.value === "" || inp.value === "-") return;
-      S[k] = lim(inp, +inp.value); retype();
+      setNum(k, lim(inp, +inp.value)); retype();
     });
-    on(inp, "change", () => { inp.value = auto && !S[k] ? "" : String(S[k]); });
+    on(inp, "change", () => { inp.value = auto && !S[k] ? "" : String(S[k]); showDims(); });
     on(inp, "keydown", (e: KeyboardEvent) => {
       if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
       e.preventDefault();
-      S[k] = lim(inp, base(k) + (e.key === "ArrowUp" ? 1 : -1) * (+inp.step || 1) * (e.shiftKey ? 10 : 1));
+      setNum(k, lim(inp, base(k) + (e.key === "ArrowUp" ? 1 : -1) * (+inp.step || 1) * (e.shiftKey ? 10 : 1)));
       inp.value = String(S[k]); retype();
     });
   });
-  qa("[data-kern]").forEach((b) => on(b, "click", () => { S.kern = b.dataset.kern === "1"; retype(); }));
+  qa("[data-mode]").forEach((b) => on(b, "click", () => {
+    const m = b.dataset.mode!;
+    if (m === "h" && S.mode === "w") S.box = Math.round(blockW / dpr);
+    S.mode = m; retype();
+  }));
+  on(q("weight"), "change", (e: Event) => { S.weight = +(e.target as HTMLSelectElement).value; retype(); });
   qa("[data-align]").forEach((b) => on(b, "click", () => { S.align = b.dataset.align!; retype(); }));
   // Drag a field or its label left or right to change its value (⇧ ten times faster).
   // A press on the field that doesn't move puts the cursor in it for typing.
@@ -797,7 +841,7 @@ export function mount(root: HTMLElement): () => void {
         if (!moved && Math.abs(ev.clientX - x0) < 3) return;
         moved = true;
         const v = lim(inp, v0 + Math.round((ev.clientX - x0) / per) * st * (ev.shiftKey ? 10 : 1));
-        if (v !== S[k]) { S[k] = v; retype(); }
+        if (v !== S[k] || (k === "box" && S.mode === "w") || (k === "bh" && S.mode !== "fixed")) { setNum(k, v); retype(); }
       };
       const up = () => {
         el.removeEventListener("pointermove", mv as EventListener);
@@ -811,7 +855,6 @@ export function mount(root: HTMLElement): () => void {
       el.addEventListener("pointercancel", up);
     });
   });
-  qa("[data-case]").forEach((b) => on(b, "click", () => { S.case = b.dataset.case!; retype(); }));
   qa("[data-style]").forEach((b) => on(b, "click", () => { S.style = b.dataset.style as Treatment; save(); syncUI(); refresh(); }));
   on(q("ink"), "input", (e: Event) => { S.ink = (e.target as HTMLInputElement).value; save(); syncUI(); build(); });
   on(q("paper"), "input", (e: Event) => { S.paper = (e.target as HTMLInputElement).value; save(); syncUI(); shown = -1; draw(); });
