@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { GOOGLE_FONTS_HREF, TREATMENTS, mount, shortcutList } from "./engine";
+import { GOOGLE_FONTS_HREF, mount, shortcutList } from "./engine";
 import { mountDebug } from "./debug";
 import "./bit-rot.css";
 
@@ -22,25 +22,6 @@ function PixelIcon({ rows, size = 16 }: { rows: string[]; size?: number }) {
 }
 
 // A small sample of each treatment on a 6×6 grid: square, stitch and dot fill it; the rest show a ramp
-function TreatmentIcon({ kind }: { kind: string }) {
-  const cells = Array.from({ length: 36 }, (_, i) => ({ x: i % 6, y: Math.floor(i / 6) }));
-  const ramp = (x: number, y: number) => (x + y) / 10; // coverage rises toward the corner
-  return (
-    <svg viewBox="0 0 24 24" width={18} height={18} aria-hidden="true" shapeRendering={kind === "square" || kind === "dither" ? "crispEdges" : undefined}>
-      {cells.map(({ x, y }) => {
-        const k = `${x}-${y}`, X = x * 4, Y = y * 4, v = ramp(x, y);
-        if (kind === "square") return <rect key={k} x={X + 0.5} y={Y + 0.5} width={3} height={3} fill="currentColor" />;
-        if (kind === "stitch") return <path key={k} d={`M${X + 0.8} ${Y + 0.8}l2.4 2.4M${X + 3.2} ${Y + 0.8}l-2.4 2.4`} stroke="currentColor" strokeWidth={0.9} />;
-        if (kind === "dot") return <circle key={k} cx={X + 2} cy={Y + 2} r={1.6} fill="currentColor" />;
-        if (kind === "halftone") return <circle key={k} cx={X + 2} cy={Y + 2} r={0.3 + 1.7 * Math.min(1, v)} fill="currentColor" />;
-        if (kind === "dither") return v > [0, 0.5, 0.75, 0.25][(x & 1) * 2 + (y & 1)] ? <rect key={k} x={X} y={Y} width={4} height={4} fill="currentColor" /> : null;
-        const h = 3.4 * Math.min(1, v);
-        return h > 0.3 ? <rect key={k} x={X} y={Y + (4 - h) / 2} width={4} height={h} fill="currentColor" /> : null;
-      })}
-    </svg>
-  );
-}
-
 // Type controls: drag a field or its label left/right to change it, click to type; ↑↓ step, ⇧ ×10
 const NUMS = [
   { k: "size", l: "Size", u: "px", min: 4, max: 1200, step: 1 },
@@ -62,7 +43,6 @@ function Num({ k, l, u, min, max, step, auto }: { k: string; l: string; u: strin
   );
 }
 
-const LABEL: Record<string, string> = { square: "Square", stitch: "Stitch", dot: "Dot", halftone: "Halftone", dither: "Dither", scan: "Scan" };
 
 export default function BitRot() {
   const root = useRef<HTMLDivElement>(null);
@@ -173,25 +153,11 @@ export default function BitRot() {
         </section>
 
         <section className="br-sec">
-          <h2>raster</h2>
+          <h2>appearance</h2>
           <div className="br-f">
             <span className="br-l">Pixel size <b><span data-br="cellv">04</span> px</b></span>
             <input data-br="cell" type="range" min={1} max={32} step={1} aria-label="Pixel size" className="br-ruler" />
           </div>
-          <div className="br-f">
-            <span className="br-l">Treatment <b data-br="stylev">Square</b></span>
-            <div className="br-g br-treat">
-              {TREATMENTS.map((k) => (
-                <button key={k} data-style={k} aria-pressed="false" title={LABEL[k]} aria-label={LABEL[k]}>
-                  <TreatmentIcon kind={k} />
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="br-sec">
-          <h2>ink</h2>
           <div className="br-pair">
             <label className="br-f">
               <span className="br-l">Ink</span>

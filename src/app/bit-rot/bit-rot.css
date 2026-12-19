@@ -139,11 +139,6 @@
 .br-ruler::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--r-thumb-w); height: var(--r-thumb-h); margin-top: calc((var(--r-h) - 2px - var(--r-thumb-h)) / 2); background: var(--r-thumb); border: 0; border-radius: 0; }
 .br-ruler::-moz-range-thumb { width: var(--r-thumb-w); height: var(--r-thumb-h); background: var(--r-thumb); border: 0; border-radius: 0; }
 
-.br-treat > button { flex: 1; padding: 0; color: #3e3e3e; }
-.br-treat > button:hover { background: transparent; color: var(--mid); }
-.br-treat > button[aria-pressed="true"] { background: transparent; color: var(--hi); }
-.br-treat:hover, .br-treat:focus-within { border-color: var(--line-2); }
-.br-treat > button:focus-visible { outline: none; }
 
 .br-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 /* Type: number fields and segmented choices, same states as the treatments */

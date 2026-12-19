@@ -122,7 +122,7 @@ export function mount(root: HTMLElement): () => void {
   try {
     Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}"));
   } catch {}
-  if (!TREATMENTS.includes(S.style)) S.style = "square";
+  S.style = "square"; // square bitmap only; the other treatments are no longer offered
   const save = () => {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
   };
