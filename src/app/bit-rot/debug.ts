@@ -1,4 +1,5 @@
-// A debug box that edits the app's design system colours live. Values are written as CSS variables,
+// A debug box that edits the app's adaptive colour system live: each colour is a mix of the paper toward
+// a contrast colour, and these are the mix amounts. Values are written as CSS variables,
 // remembered in this browser, and copied as CSS to paste back into bit-rot.css.
 // Shown with ?debug or #debug in the address, or toggled with the ` key.
 
@@ -9,28 +10,30 @@ type Ctl =
 
 type Group = { id: string; title: string; target: string; controls: Ctl[] };
 
-const c = (k: string, label: string, v: string): Ctl => ({ k, label, v, color: true });
+// Each control is how far a token sits from the paper toward the contrast colour (0% = the paper)
+const k = (key: string, label: string, v: string): Ctl => ({ k: key, label, v, min: 0, max: 100, step: 0.1, unit: "%" });
 
 export const GROUPS: Group[] = [
   {
-    id: "colors", title: "Colors", target: ".br", controls: [
-      c("--bg", "Background", "#000000"),
-      c("--panel", "Panel", "#000000"),
-      c("--field", "Field", "#000000"),
-      c("--field-hover", "Field hover", "#171717"),
-      c("--float", "Toolbar", "#0f0f0f"),
-      c("--press", "Button hover", "#161616"),
-      c("--pick", "List highlight", "#1c1c1c"),
-      c("--line", "Line", "#1a1a1a"),
-      c("--line-2", "Field border, ticks", "#1c1c1c"),
-      c("--line-3", "Field border hover", "#212121"),
-      c("--grid", "Pixel grid", "#121212"),
-      c("--head", "Headings", "#f2f2f2"),
-      c("--hi", "Bright", "#f2f2f2"),
-      c("--mid", "Mid", "#7d7d7d"),
-      c("--dim", "Dim", "#454545"),
-      c("--off", "Off", "#3e3e3e"),
-      c("--disabled", "Disabled", "#4a4a4a"),
+    id: "colors", title: "Colors · % toward contrast", target: ".br", controls: [
+      { k: "--k-ink", label: "Ink tint", v: "0", min: 0, max: 60, step: 1, unit: "%" },
+      k("--k-bg", "Background", "0"),
+      k("--k-panel", "Panel", "0"),
+      k("--k-field", "Field", "0"),
+      k("--k-field-hover", "Field hover", "9"),
+      k("--k-float", "Toolbar", "6"),
+      k("--k-press", "Button hover", "8.6"),
+      k("--k-pick", "List highlight", "11"),
+      k("--k-line", "Line", "10.2"),
+      k("--k-line-2", "Field border, ticks", "11"),
+      k("--k-line-3", "Field border hover", "12.9"),
+      k("--k-grid", "Pixel grid", "7.1"),
+      k("--k-head", "Headings", "94.9"),
+      k("--k-hi", "Bright", "94.9"),
+      k("--k-mid", "Mid", "49"),
+      k("--k-dim", "Dim", "27.1"),
+      k("--k-off", "Off", "24.3"),
+      k("--k-disabled", "Disabled", "29"),
     ],
   },
 ];

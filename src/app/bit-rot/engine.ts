@@ -390,7 +390,7 @@ export function mount(root: HTMLElement): () => void {
     if (!(S.style === "square" || editing) || alpha <= 0 || cell / dpr < 2) return; // at 1px the lines just tint the surface grey
     cx.save();
     cx.globalAlpha = alpha;
-    cx.strokeStyle = getComputedStyle(root).getPropertyValue("--grid").trim() || GRID;
+    cx.strokeStyle = grid();
     cx.lineWidth = 1;
     cx.beginPath();
     // No lines on the canvas edges: they would double the 1px panel border
@@ -664,7 +664,7 @@ export function mount(root: HTMLElement): () => void {
   };
   on(window, "keyup", (e: KeyboardEvent) => { if (e.key === "Alt") altState(e); }, true);
   on(window, "blur", () => root.classList.remove("is-alt"));
-  on(root, "br:tokens", () => { shown = -1; draw(); }); // the colours box changed a token the canvas uses
+  on(root, "br:tokens", () => { gridColor = ""; shown = -1; draw(); }); // the colours box changed a token the canvas uses
   on(window, "keydown", (e: KeyboardEvent) => {
     if (e.key === "Alt") { altState(e); e.preventDefault(); return; }
     const el = e.target as HTMLElement;
@@ -714,7 +714,31 @@ export function mount(root: HTMLElement): () => void {
     qa("[data-num]").forEach((el) => { const k = el.dataset.num as NumKey; if (document.activeElement !== el) (el as HTMLInputElement).value = AUTO.includes(k) && !S[k] ? "" : String(S[k]); });
     qa("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === S.mode)));
     qa("[data-align]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.align === S.align)));
+    theme();
+  }
+  // The paper themes the whole tool: CSS mixes every UI colour from it toward a contrast colour,
+  // white on dark paper and black on light (by relative luminance, the crossover near mid grey)
+  function theme() {
+    const n = parseInt(S.paper.slice(1), 16), ch = [n >> 16, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+    const lum = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
     root.style.setProperty("--paper", S.paper);
+    root.style.setProperty("--ink", S.ink);
+    root.style.setProperty("--fg-base", lum > 0.18 ? "#000000" : "#ffffff");
+    root.classList.toggle("is-light", lum > 0.18);
+    gridColor = "";
+  }
+  // The grid's colour, resolved from the --grid token for the canvas
+  let gridColor = "";
+  const probe = document.createElement("i");
+  function grid() {
+    if (gridColor) return gridColor;
+    probe.style.cssText = "position:absolute;width:0;height:0;color:var(--grid)";
+    root.appendChild(probe);
+    const c = getComputedStyle(probe).color;
+    probe.remove();
+    const t = ctx(mk(1, 1));
+    t.fillStyle = GRID; t.fillStyle = c; // normalise; unparseable stays the fallback
+    return (gridColor = String(t.fillStyle));
   }
   // The slider's max is the number of pixel steps, one tick each (--r-n in bit-rot.css)
   const maxCell = () => Math.max(2, +q<HTMLInputElement>("cell").max || 32);

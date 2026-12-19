@@ -1,24 +1,48 @@
 /* Bit Rot — a neutral spec-sheet instrument. The only colour on the page is the type on the plate. */
 .br {
-  /* Design system colours (the ink and paper are the user's, set in the panel) */
-  --bg: #000000;        /* app background */
-  --panel: #000000;     /* left panel */
-  --field: #000000;     /* fields, lists */
-  --field-hover: #171717; /* field background on hover */
-  --float: #0f0f0f;     /* floating toolbar and debug box */
-  --press: #161616;     /* button hover fill */
-  --pick: #1c1c1c;      /* highlighted list row */
-  --line: #1a1a1a;      /* panel edges, quiet borders */
-  --line-2: #1c1c1c;    /* field borders, slider ticks */
-  --line-3: #212121;    /* field border on hover */
-  --grid: #121212;      /* pixel grid lines on the canvas */
-  --head: #f2f2f2;      /* section headings */
-  --hi: #f2f2f2;        /* filled values, selected */
-  --mid: #7d7d7d;       /* body text, hover */
-  --dim: #454545;       /* labels, empty states */
-  --off: #3e3e3e;       /* unselected icons and choices */
-  --disabled: #4a4a4a;  /* disabled buttons */
+  /* Adaptive colour system. Every UI colour is the paper mixed toward a contrast colour (--fg):
+     white on dark paper, black on light paper, set by the engine from the paper's lightness and
+     optionally tinted with the ink. The --k-* amounts are the system; change the paper and the
+     whole tool re-themes around it. Mixed in sRGB so black paper gives exact neutral greys. */
   --paper: #000000;
+  --ink: #ff3b1f;
+  --fg-base: #ffffff;
+  --k-ink: 0%;          /* how much the ink tints text and lines */
+  --fg: color-mix(in srgb, var(--fg-base), var(--ink) var(--k-ink));
+  --k-bg: 0%;           /* app background */
+  --k-panel: 0%;        /* left panel */
+  --k-field: 0%;        /* fields, lists */
+  --k-field-hover: 9%;  /* field background on hover */
+  --k-float: 6%;        /* floating toolbar and debug box */
+  --k-press: 8.6%;      /* button hover fill */
+  --k-pick: 11%;        /* highlighted list row */
+  --k-line: 10.2%;      /* panel edge, quiet borders */
+  --k-line-2: 11%;      /* field borders, slider ticks */
+  --k-line-3: 12.9%;    /* field border on hover */
+  --k-grid: 7.1%;       /* pixel grid lines on the canvas */
+  --k-head: 94.9%;      /* section headings */
+  --k-hi: 94.9%;        /* filled values, selected */
+  --k-mid: 49%;         /* body text, hover */
+  --k-dim: 27.1%;       /* labels, empty states */
+  --k-off: 24.3%;       /* unselected icons and choices */
+  --k-disabled: 29%;    /* disabled buttons */
+  --bg: color-mix(in srgb, var(--paper), var(--fg) var(--k-bg));
+  --panel: color-mix(in srgb, var(--paper), var(--fg) var(--k-panel));
+  --field: color-mix(in srgb, var(--paper), var(--fg) var(--k-field));
+  --field-hover: color-mix(in srgb, var(--paper), var(--fg) var(--k-field-hover));
+  --float: color-mix(in srgb, var(--paper), var(--fg) var(--k-float));
+  --press: color-mix(in srgb, var(--paper), var(--fg) var(--k-press));
+  --pick: color-mix(in srgb, var(--paper), var(--fg) var(--k-pick));
+  --line: color-mix(in srgb, var(--paper), var(--fg) var(--k-line));
+  --line-2: color-mix(in srgb, var(--paper), var(--fg) var(--k-line-2));
+  --line-3: color-mix(in srgb, var(--paper), var(--fg) var(--k-line-3));
+  --grid: color-mix(in srgb, var(--paper), var(--fg) var(--k-grid));
+  --head: color-mix(in srgb, var(--paper), var(--fg) var(--k-head));
+  --hi: color-mix(in srgb, var(--paper), var(--fg) var(--k-hi));
+  --mid: color-mix(in srgb, var(--paper), var(--fg) var(--k-mid));
+  --dim: color-mix(in srgb, var(--paper), var(--fg) var(--k-dim));
+  --off: color-mix(in srgb, var(--paper), var(--fg) var(--k-off));
+  --disabled: color-mix(in srgb, var(--paper), var(--fg) var(--k-disabled));
   position: fixed;
   inset: 0;
   z-index: 0;
