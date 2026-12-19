@@ -102,7 +102,7 @@ export function shortcutList() {
     ["⇧⌘Z", "Redo"],
     ["Esc", "Deselect · exit edit"],
     ["↵", "Resolve"],
-    ["⇧⌘⌫", "Reset everything"],
+    ["⌘R", "Reset everything"],
   ] as const;
 }
 
@@ -629,10 +629,11 @@ export function mount(root: HTMLElement): () => void {
     if (e.key === "Alt") { altState(e); e.preventDefault(); return; }
     const el = e.target as HTMLElement;
     const own = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+    // ⌘R resets from anywhere, fields included (⇧⌘R still reloads the page)
+    if (e.metaKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "r") { own(); (el as HTMLElement).blur?.(); resetAll(); return; }
     if (el.closest?.("input,select,textarea")) { if (e.key === "Escape" && root.contains(el)) el.blur(); return; } // Esc leaves a field
     if (el.closest?.("button") && (e.key === "Enter" || e.key === " ")) return;
     const k = e.key.toLowerCase(), mod = e.metaKey;
-    if (mod && e.shiftKey && (k === "backspace" || k === "delete")) { own(); resetAll(); return; }
     if (mod && k === "z") { own(); if (e.shiftKey) redoIt(); else undo(); return; }
     if (mod && k === "a" && editing) { own(); if (tool !== "v") setTool("v"); selectAll(); return; }
     if (mod && k === "d" && editing) { own(); deselect(); return; }
