@@ -171,12 +171,11 @@ export default function BitRot() {
         </section>
 
         <section className="br-sec">
-          <h2>output</h2>
+          <h2>export</h2>
           <div className="br-f">
             <div className="br-g br-out">
               <button data-br="savePng">PNG</button>
               <button data-br="saveSvg">SVG</button>
-              <button data-br="copySvg">Copy SVG</button>
             </div>
             <p className="br-msg" data-br="msg" role="status" />
           </div>

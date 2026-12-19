@@ -911,10 +911,6 @@ export function mount(root: HTMLElement): () => void {
     const a = document.createElement("a");
     a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   };
-  on(q("copySvg"), "click", async () => {
-    const { svg, n } = svgText();
-    try { await navigator.clipboard.writeText(svg); msg(`SVG copied · ${n.toLocaleString()} px`); } catch { msg("Copy was blocked by the browser"); }
-  });
   on(q("saveSvg"), "click", () => {
     const url = URL.createObjectURL(new Blob([svgText().svg], { type: "image/svg+xml" }));
     download(url, `${slug()}-${S.cell}px.svg`);
