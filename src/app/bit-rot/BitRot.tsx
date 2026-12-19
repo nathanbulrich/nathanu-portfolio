@@ -117,6 +117,24 @@ export default function BitRot() {
         </section>
 
         <section className="br-sec">
+          <h2>appearance</h2>
+          <div className="br-f">
+            <span className="br-l">Pixel size <b><span data-br="cellv">04</span> px</b></span>
+            <input data-br="cell" type="range" min={1} max={32} step={1} aria-label="Pixel size" className="br-ruler" />
+          </div>
+          <div className="br-pair">
+            <label className="br-f">
+              <span className="br-l">Ink</span>
+              <span className="br-c br-swatch"><input data-br="ink" type="color" /><span data-br="inkv" /></span>
+            </label>
+            <label className="br-f">
+              <span className="br-l">Paper</span>
+              <span className="br-c br-swatch"><input data-br="paper" type="color" /><span data-br="paperv" /></span>
+            </label>
+          </div>
+        </section>
+
+        <section className="br-sec">
           <h2>type</h2>
           <div className="br-pair">
             <Num {...NUMS[0]} />
@@ -149,24 +167,6 @@ export default function BitRot() {
                 </button>
               ))}
             </div>
-          </div>
-        </section>
-
-        <section className="br-sec">
-          <h2>appearance</h2>
-          <div className="br-f">
-            <span className="br-l">Pixel size <b><span data-br="cellv">04</span> px</b></span>
-            <input data-br="cell" type="range" min={1} max={32} step={1} aria-label="Pixel size" className="br-ruler" />
-          </div>
-          <div className="br-pair">
-            <label className="br-f">
-              <span className="br-l">Ink</span>
-              <span className="br-c br-swatch"><input data-br="ink" type="color" /><span data-br="inkv" /></span>
-            </label>
-            <label className="br-f">
-              <span className="br-l">Paper</span>
-              <span className="br-c br-swatch"><input data-br="paper" type="color" /><span data-br="paperv" /></span>
-            </label>
           </div>
         </section>
 
