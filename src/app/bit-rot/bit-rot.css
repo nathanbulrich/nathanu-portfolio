@@ -1,13 +1,22 @@
 /* Bit Rot — a neutral spec-sheet instrument. The only colour on the page is the type on the plate. */
 .br {
-  --bg: #0a0a0a;
-  --panel: #0c0c0c;
-  --field: #111111;
-  --line: #232323;
-  --line-2: #2f2f2f;
-  --dim: #6a6a6a;
-  --mid: #9b9b9b;
-  --hi: #e6e6e6;
+  /* Design system colours (the ink and paper are the user's, set in the panel) */
+  --bg: #0a0a0a;        /* canvas around the type, app background */
+  --panel: #0c0c0c;     /* left panel */
+  --field: #111111;     /* fields, lists */
+  --float: #0e0e0e;     /* floating toolbar and debug box */
+  --press: #161616;     /* button hover fill */
+  --pick: #1a1a1a;      /* highlighted list row */
+  --line: #232323;      /* panel edges, quiet borders */
+  --line-2: #2f2f2f;    /* field borders, slider ticks */
+  --line-3: #3a3a3a;    /* field border on hover */
+  --grid: #2a2a2a;      /* pixel grid lines on the canvas */
+  --head: #ffffff;      /* section headings */
+  --hi: #e6e6e6;        /* filled values, selected */
+  --mid: #9b9b9b;       /* body text, hover */
+  --dim: #6a6a6a;       /* labels, empty states */
+  --off: #3e3e3e;       /* unselected icons and choices */
+  --disabled: #4a4a4a;  /* disabled buttons */
   --paper: #0a0a0a;
   position: fixed;
   inset: 0;
@@ -52,7 +61,7 @@
 
 .br-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 10px; background: var(--field); border: 1px solid var(--line-2); color: var(--hi); cursor: pointer; border-radius: 0; text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; }
 .br-btn:hover { border-color: var(--dim); }
-.br-btn:disabled { color: #4a4a4a; border-color: var(--line); cursor: default; }
+.br-btn:disabled { color: var(--disabled); border-color: var(--line); cursor: default; }
 .br-btn[aria-pressed="true"] { background: var(--hi); border-color: var(--hi); color: var(--bg); }
 .br-btn[aria-pressed="true"] kbd { color: var(--bg); border-color: rgba(0, 0, 0, 0.35); }
 
@@ -80,7 +89,7 @@
 .br-sec { padding: 18px var(--ppad); display: grid; gap: var(--fgap); }
 .br-sec:first-child { padding-top: var(--ppad); }
 .br-sec:last-child { padding-bottom: var(--ppad); }
-.br-sec h2 { margin: 0 0 -2px; font-family: "UnifrakturMaguntia", "Berkeley Mono", serif; font-size: var(--hsize); line-height: 1.1; font-weight: 400; letter-spacing: 0; text-transform: none; color: #fff; }
+.br-sec h2 { margin: 0 0 -2px; font-family: "UnifrakturMaguntia", "Berkeley Mono", serif; font-size: var(--hsize); line-height: 1.1; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--head); }
 .br-f { display: grid; gap: var(--lgap); margin: 0; min-width: 0; }
 .br-l { display: flex; justify-content: space-between; font-family: var(--lfont); font-size: var(--lsize); font-weight: var(--lweight); font-style: var(--lstyle); line-height: 1; text-transform: var(--lcase); letter-spacing: var(--ltrack); color: var(--lcolor); }
 .br-l b { font-weight: 400; color: var(--hi); }
@@ -88,7 +97,7 @@
 .br-c,
 .br-g { width: 100%; height: var(--h); background: var(--field); border: 1px solid var(--line-2); border-radius: 0; color: var(--hi); font-size: 13px; }
 .br-c { display: flex; align-items: center; padding: 0 10px; outline: none; }
-.br-c:hover, .br-g:hover { border-color: #3a3a3a; }
+.br-c:hover, .br-g:hover { border-color: var(--line-3); }
 .br-c:focus, .br-c:focus-within, .br-g:focus-within { border-color: var(--dim); }
 .br input.br-search { cursor: text; }
 .br select.br-c, .br .br-search { appearance: none; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--mid) 50%), linear-gradient(135deg, var(--mid) 50%, transparent 50%); background-position: calc(100% - 15px) 50%, calc(100% - 11px) 50%; background-size: 4px 4px; background-repeat: no-repeat; padding-right: 28px; }
@@ -105,13 +114,13 @@
 .br-list { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 5; margin: 0; padding: 4px 0; list-style: none; max-height: 300px; overflow-y: auto; background: var(--field); border: 1px solid var(--line-2); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
 .br-list[hidden] { display: none; }
 .br-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 32px; padding: 0 10px; color: var(--mid); font-size: 13px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.br-list li[aria-selected="true"] { background: #1a1a1a; color: var(--hi); }
+.br-list li[aria-selected="true"] { background: var(--pick); color: var(--hi); }
 .br-list li i { flex: none; font-style: normal; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); }
 .br-g { display: flex; align-items: stretch; }
 .br-g > * { min-width: 0; height: 100%; margin: 0; border: 0; border-left: 1px solid var(--line-2); border-radius: 0; background: transparent; color: var(--hi); }
 .br-g > *:first-child { border-left: 0; }
 .br-g > button { flex: none; display: flex; align-items: center; justify-content: center; padding: 0 12px; cursor: pointer; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
-.br-g > button:hover { background: #161616; }
+.br-g > button:hover { background: var(--press); }
 .br-g > button[aria-pressed="true"] { background: var(--hi); color: var(--bg); }
 .br-g > input[type="text"] { flex: 1; padding: 0 10px; outline: none; font-size: 13px; }
 
@@ -121,11 +130,11 @@
 .br-ruler {
   /* slider tokens */
   --r-h: 44px; --r-bg: var(--field); --r-border: 1px solid var(--line-2);
-  --r-minor: #2f2f2f; --r-minor-w: 1px; --r-minor-h: 55%;
-  --r-major: #6a6a6a; --r-major-w: 1px; --r-major-h: 54%; --r-every: 40;
+  --r-minor: var(--line-2); --r-minor-w: 1px; --r-minor-h: 55%;
+  --r-major: var(--dim); --r-major-w: 1px; --r-major-h: 54%; --r-every: 40;
   --r-n: 32; /* pixel steps = tick count = the slider's max; ticks sit one gap in from each edge */
-  --r-thumb: #e6e6e6; --r-thumb-w: 3px; --r-thumb-h: 28px;
-  --r-fill: #e6e6e6; --r-fill-a: 0%;
+  --r-thumb: var(--hi); --r-thumb-w: 3px; --r-thumb-h: 28px;
+  --r-fill: var(--hi); --r-fill-a: 0%;
   --p: 0%; /* the slider's position, set by the page */
   display: block; width: 100%; height: var(--r-h); margin: 0; padding: 0 max(0px, calc((100% - 2px) / (var(--r-n) + 1) - var(--r-thumb-w) / 2)); /* 2px = the border, both sides */ border: var(--r-border); box-sizing: border-box; appearance: none; -webkit-appearance: none; cursor: ew-resize; background:
   repeating-linear-gradient(90deg, transparent 0 calc(100% / (var(--r-n) + 0.5) * var(--r-every) - var(--r-major-w)), var(--r-major) 0 calc(100% / (var(--r-n) + 0.5) * var(--r-every)))
@@ -150,7 +159,7 @@
 .br-num input { cursor: ew-resize; }
 .br-num input:focus { cursor: text; }
 .br .br-num.is-scrub { border-color: var(--dim); }
-.br .br-seg > button { flex: 1; padding: 0; text-transform: none; letter-spacing: 0; color: #3e3e3e; }
+.br .br-seg > button { flex: 1; padding: 0; text-transform: none; letter-spacing: 0; color: var(--off); }
 .br .br-seg > button:hover { background: transparent; color: var(--mid); }
 .br .br-seg > button[aria-pressed="true"] { background: transparent; color: var(--hi); }
 .br-seg:hover, .br-seg:focus-within { border-color: var(--line-2); }
@@ -173,7 +182,7 @@
 .br-keys kbd { font-size: 13px; }
 
 /* ---------- floating toolbar, centred on the bottom of the canvas */
-.br-toolbar { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 4px; background: rgba(14, 14, 14, 0.92); border: 1px solid var(--line-2); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); max-width: calc(100% - 24px); white-space: nowrap; }
+.br-toolbar { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 4px; background: color-mix(in srgb, var(--float) 92%, transparent); border: 1px solid var(--line-2); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); max-width: calc(100% - 24px); white-space: nowrap; }
 .br-toolbar .br-btn { min-height: 40px; border-color: transparent; background: transparent; }
 .br-toolbar .br-btn:hover { border-color: var(--line-2); }
 .br-toolbar .br-btn[aria-pressed="true"] { background: var(--hi); border-color: var(--hi); color: var(--bg); }
@@ -192,9 +201,11 @@
 .br-done { color: var(--hi); }
 
 /* ---------- debug panel for the panel tokens */
-.br-debug { position: absolute; top: 16px; right: 16px; z-index: 4; width: 260px; display: none; padding: 12px; background: rgba(14, 14, 14, 0.96); border: 1px solid var(--line-2); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); font-size: 11px; color: var(--mid); }
+.br-debug { position: absolute; top: 16px; right: 16px; z-index: 4; width: 260px; display: none; padding: 12px; background: color-mix(in srgb, var(--float) 96%, transparent); border: 1px solid var(--line-2); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); font-size: 11px; color: var(--mid); }
 .br.show-debug .br-debug { display: grid; gap: 10px; }
-.br-debug[data-br-debug="panel"] { max-height: calc(100% - 120px); overflow-y: auto; }
+.br-debug[data-br-debug="colors"] { max-height: calc(100% - 120px); overflow-y: auto; }
+.br-debug label:has(input[type="color"]) { grid-template-columns: 1fr auto auto; }
+.br-debug label code { font: inherit; color: var(--dim); font-variant-numeric: tabular-nums; }
 .br-debug input[type="color"] { width: 28px; height: 20px; padding: 0; border: 1px solid var(--line-2); background: none; cursor: pointer; }
 .br-debug header { display: flex; justify-content: space-between; align-items: center; color: var(--hi); text-transform: uppercase; letter-spacing: 0.08em; font-size: 10px; }
 .br-debug label { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; }

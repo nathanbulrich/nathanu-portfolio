@@ -55,7 +55,7 @@ type Treatment = (typeof TREATMENTS)[number];
 const MOTION = { dur: 1400, step: 1, floor: 1, hold: 0, fade: 0.12 };
 const THR = 0.5;
 const GAP = 8; // % of a pixel left between squares
-const GRID = "#2a2a2a"; // neutral grey grid lines, whatever the ink or paper
+const GRID = "#2a2a2a"; // fallback for the --grid token: neutral grey lines, whatever the ink or paper
 
 const WEIGHT_NAMES: Record<number, string> = { 100: "Thin", 200: "ExtraLight", 300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black" };
 const DEFAULTS = { text: "bit rot", font: "UnifrakturMaguntia", size: 200, lh: 0, track: 0, mode: "w", box: 0, bh: 0, align: "center", weight: 400, italic: false, faceOf: "UnifrakturMaguntia", cell: 4, style: "square" as Treatment, ink: "#ff3b1f", paper: "#0a0a0a", g: [] as string[] };
@@ -390,7 +390,7 @@ export function mount(root: HTMLElement): () => void {
     if (!(S.style === "square" || editing) || alpha <= 0 || cell / dpr < 2) return; // at 1px the lines just tint the surface grey
     cx.save();
     cx.globalAlpha = alpha;
-    cx.strokeStyle = GRID;
+    cx.strokeStyle = getComputedStyle(root).getPropertyValue("--grid").trim() || GRID;
     cx.lineWidth = 1;
     cx.beginPath();
     for (let x = 0; x <= W; x += cell) { const p = Math.round(x) + 0.5; cx.moveTo(p, 0); cx.lineTo(p, H); }
@@ -663,6 +663,7 @@ export function mount(root: HTMLElement): () => void {
   };
   on(window, "keyup", (e: KeyboardEvent) => { if (e.key === "Alt") altState(e); }, true);
   on(window, "blur", () => root.classList.remove("is-alt"));
+  on(root, "br:tokens", () => { shown = -1; draw(); }); // the colours box changed a token the canvas uses
   on(window, "keydown", (e: KeyboardEvent) => {
     if (e.key === "Alt") { altState(e); e.preventDefault(); return; }
     const el = e.target as HTMLElement;

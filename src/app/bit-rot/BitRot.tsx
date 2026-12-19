@@ -83,7 +83,7 @@ export default function BitRot() {
             <button className="br-btn br-done" data-br="done">Done</button>
           </div>
         </div>
-        {[["panel", "Panel tokens"]].map(([id, title]) => (
+        {[["colors", "Colors"]].map(([id, title]) => (
           <div className="br-debug" data-br-debug={id} key={id}>
             <header><span>{title}</span><button data-close="" aria-label={`Hide ${title}`}>✕</button></header>
             <div data-list="" style={{ display: "grid", gap: 10 }} />

@@ -1,41 +1,40 @@
-// A debug box that edits the panel's design tokens live (field height, gaps, label type). Values are written as CSS
-// variables, remembered in this browser, and copied as CSS to paste back into bit-rot.css.
+// A debug box that edits the app's design system colours live. Values are written as CSS variables,
+// remembered in this browser, and copied as CSS to paste back into bit-rot.css.
 // Shown with ?debug or #debug in the address, or toggled with the ` key.
 
 type Ctl =
   | { k: string; label: string; v: string; min: number; max: number; step: number; unit: string }
   | { k: string; label: string; v: string; options: [string, string][] }
-  | { k: string; label: string; v: string; color: true }; // colour pickers, for future token groups
+  | { k: string; label: string; v: string; color: true };
 
 type Group = { id: string; title: string; target: string; controls: Ctl[] };
 
-const LABEL_FONTS: Record<string, string> = { mono: '"Berkeley Mono", ui-monospace, monospace', frak: '"UnifrakturMaguntia", serif' };
+const c = (k: string, label: string, v: string): Ctl => ({ k, label, v, color: true });
 
 export const GROUPS: Group[] = [
   {
-    id: "panel", title: "Panel tokens", target: ".br", controls: [
-      { k: "--ppad", label: "Panel padding", v: "22", min: 0, max: 48, step: 1, unit: "px" },
-      { k: "--h", label: "Field height", v: "48", min: 24, max: 56, step: 1, unit: "px" },
-      { k: "--fgap", label: "Gap between fields", v: "20", min: 0, max: 40, step: 1, unit: "px" },
-      { k: "--lgap", label: "Label to field", v: "10", min: 0, max: 20, step: 1, unit: "px" },
-      { k: "--lsize", label: "Label size", v: "13", min: 6, max: 24, step: 0.5, unit: "px" },
-      { k: "--ltrack", label: "Label tracking", v: "0", min: -0.02, max: 0.2, step: 0.01, unit: "em" },
-      { k: "--lcase", label: "Label case", v: "none", options: [["uppercase", "Uppercase"], ["none", "As written"], ["lowercase", "Lowercase"]] },
-      { k: "--lfont", label: "Label face", v: "mono", options: [["mono", "Berkeley Mono"], ["frak", "UnifrakturMaguntia"]] },
-      { k: "--lweight", label: "Label weight", v: "400", options: [["400", "Regular"], ["700", "Bold"]] },
-      { k: "--lstyle", label: "Label style", v: "normal", options: [["normal", "Upright"], ["italic", "Oblique"]] },
-      { k: "--hsize", label: "Section heading size", v: "26", min: 12, max: 60, step: 1, unit: "px" },
-      { k: "--lcolor", label: "Label colour", v: "dim", options: [["dim", "Dim #6a6a6a"], ["mid", "Mid #9b9b9b"], ["hi", "Bright #e6e6e6"]] },
+    id: "colors", title: "Colors", target: ".br", controls: [
+      c("--bg", "Background", "#0a0a0a"),
+      c("--panel", "Panel", "#0c0c0c"),
+      c("--field", "Field", "#111111"),
+      c("--float", "Toolbar", "#0e0e0e"),
+      c("--press", "Button hover", "#161616"),
+      c("--pick", "List highlight", "#1a1a1a"),
+      c("--line", "Line", "#232323"),
+      c("--line-2", "Field border, ticks", "#2f2f2f"),
+      c("--line-3", "Field border hover", "#3a3a3a"),
+      c("--grid", "Pixel grid", "#2a2a2a"),
+      c("--head", "Headings", "#ffffff"),
+      c("--hi", "Bright", "#e6e6e6"),
+      c("--mid", "Mid", "#9b9b9b"),
+      c("--dim", "Dim", "#6a6a6a"),
+      c("--off", "Off", "#3e3e3e"),
+      c("--disabled", "Disabled", "#4a4a4a"),
     ],
   },
 ];
 
-const cssValue = (c: Ctl, v: string) => {
-  if ("unit" in c) return v + c.unit;
-  if (c.k === "--lfont") return LABEL_FONTS[v] || LABEL_FONTS.mono;
-  if (c.k === "--lcolor") return `var(--${v})`;
-  return v;
-};
+const cssValue = (c: Ctl, v: string) => ("unit" in c ? v + c.unit : v);
 
 function mountGroup(root: HTMLElement, g: Group): () => void {
   const box = root.querySelector<HTMLElement>(`[data-br-debug="${g.id}"]`);
@@ -50,6 +49,7 @@ function mountGroup(root: HTMLElement, g: Group): () => void {
     for (const c of g.controls) target.style.setProperty(c.k, cssValue(c, val(c)));
     try { localStorage.setItem(key, JSON.stringify(vals)); } catch {}
     pre.textContent = g.controls.map((c) => `${c.k}: ${cssValue(c, val(c))};`).join("\n");
+    target.dispatchEvent(new Event("br:tokens"));
   };
   const list = box.querySelector<HTMLElement>("[data-list]")!;
   const render = () => list.replaceChildren(...g.controls.map((c) => {
@@ -66,8 +66,10 @@ function mountGroup(root: HTMLElement, g: Group): () => void {
     } else if ("color" in c) {
       const i = document.createElement("input");
       i.type = "color"; i.value = val(c);
-      i.addEventListener("input", () => { vals[c.k] = i.value; apply(); });
-      l.append(i);
+      const hex = document.createElement("code");
+      hex.textContent = i.value;
+      i.addEventListener("input", () => { vals[c.k] = i.value; hex.textContent = i.value; apply(); });
+      l.append(hex, i);
     } else {
       const num = document.createElement("input");
       num.type = "number"; num.className = "br-num"; num.step = String(c.step); num.value = val(c);
