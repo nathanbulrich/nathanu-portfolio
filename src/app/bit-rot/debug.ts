@@ -54,6 +54,8 @@ export const GROUPS: Group[] = [
 
 const cssValue = (c: Ctl, v: string) => ("unit" in c ? v + c.unit : v);
 
+let zTop = 4;
+
 function mountGroup(root: HTMLElement, g: Group): () => void {
   const box = root.querySelector<HTMLElement>(`[data-br-debug="${g.id}"]`);
   const target = g.target === ".br" ? root : root.querySelector<HTMLElement>(g.target);
@@ -109,6 +111,35 @@ function mountGroup(root: HTMLElement, g: Group): () => void {
     setTimeout(() => { b.textContent = "Copy CSS"; }, 1500);
   };
   const close = () => box.hidden = true;
+  // Drag the box by its header; it stays inside its container and remembers where you left it
+  const head = box.querySelector("header")!, posKey = `bitrot:debug:${g.id}:pos`;
+  const place = (x: number, y: number) => {
+    const host = box.offsetParent as HTMLElement | null;
+    const maxX = (host?.clientWidth ?? innerWidth) - box.offsetWidth, maxY = (host?.clientHeight ?? innerHeight) - 32;
+    x = Math.max(0, Math.min(maxX, x)); y = Math.max(0, Math.min(maxY, y));
+    box.style.left = x + "px"; box.style.top = y + "px"; box.style.right = "auto";
+    return [x, y];
+  };
+  try { const p = JSON.parse(localStorage.getItem(posKey) || "null"); if (p) requestAnimationFrame(() => place(p[0], p[1])); } catch {}
+  const grab = (e: PointerEvent) => {
+    if (e.button > 0 || (e.target as HTMLElement).closest("button")) return;
+    e.preventDefault();
+    const x0 = e.clientX - box.offsetLeft, y0 = e.clientY - box.offsetTop;
+    head.setPointerCapture(e.pointerId);
+    box.classList.add("is-drag");
+    let at = [box.offsetLeft, box.offsetTop];
+    const mv = (ev: PointerEvent) => { at = place(ev.clientX - x0, ev.clientY - y0); };
+    const up = () => {
+      head.removeEventListener("pointermove", mv); head.removeEventListener("pointerup", up); head.removeEventListener("pointercancel", up);
+      box.classList.remove("is-drag");
+      try { localStorage.setItem(posKey, JSON.stringify(at)); } catch {}
+    };
+    head.addEventListener("pointermove", mv); head.addEventListener("pointerup", up); head.addEventListener("pointercancel", up);
+  };
+  head.addEventListener("pointerdown", grab);
+  // The box you last touched sits on top
+  const front = () => { box.style.zIndex = String(++zTop); };
+  box.addEventListener("pointerdown", front, true);
   box.querySelector("[data-reset]")!.addEventListener("click", reset);
   box.querySelector("[data-copy]")!.addEventListener("click", copy);
   box.querySelector("[data-close]")!.addEventListener("click", close);
@@ -117,6 +148,8 @@ function mountGroup(root: HTMLElement, g: Group): () => void {
     box.querySelector("[data-reset]")!.removeEventListener("click", reset);
     box.querySelector("[data-copy]")!.removeEventListener("click", copy);
     box.querySelector("[data-close]")!.removeEventListener("click", close);
+    head.removeEventListener("pointerdown", grab);
+    box.removeEventListener("pointerdown", front, true);
   };
 }
 
