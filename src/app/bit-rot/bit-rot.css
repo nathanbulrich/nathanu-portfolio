@@ -4,7 +4,7 @@
   --bg: #000000;        /* app background */
   --panel: #000000;     /* left panel */
   --field: #000000;     /* fields, lists */
-  --field-hover: #0a0a0a; /* field background on hover */
+  --field-hover: #171717; /* field background on hover */
   --float: #0f0f0f;     /* floating toolbar and debug box */
   --press: #161616;     /* button hover fill */
   --pick: #1c1c1c;      /* highlighted list row */

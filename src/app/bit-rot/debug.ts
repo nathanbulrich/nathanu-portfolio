@@ -17,7 +17,7 @@ export const GROUPS: Group[] = [
       c("--bg", "Background", "#000000"),
       c("--panel", "Panel", "#000000"),
       c("--field", "Field", "#000000"),
-      c("--field-hover", "Field hover", "#0a0a0a"),
+      c("--field-hover", "Field hover", "#171717"),
       c("--float", "Toolbar", "#0f0f0f"),
       c("--press", "Button hover", "#161616"),
       c("--pick", "List highlight", "#1c1c1c"),
