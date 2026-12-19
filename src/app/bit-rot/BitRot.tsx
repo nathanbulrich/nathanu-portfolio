@@ -118,7 +118,7 @@ export default function BitRot() {
         {/* One system: every control is a 36px box (--h); multi-part controls are a single
             bordered group split by hairlines; labels sit above in small caps. */}
         <section className="br-sec">
-          <h2>Source</h2>
+          <h2>source</h2>
           <label className="br-f">
             <span className="br-l">Text</span>
             <input className="br-c" data-br="word" type="text" maxLength={40} autoComplete="off" spellCheck={false} />
@@ -138,7 +138,7 @@ export default function BitRot() {
         </section>
 
         <section className="br-sec">
-          <h2>Type</h2>
+          <h2>type</h2>
           <div className="br-pair">
             <Num {...NUMS[0]} />
             <Num {...NUMS[1]} />
@@ -176,7 +176,7 @@ export default function BitRot() {
         </section>
 
         <section className="br-sec">
-          <h2>Raster</h2>
+          <h2>raster</h2>
           <div className="br-f">
             <span className="br-l">Pixel size <b><span data-br="cellv">04</span> px</b></span>
             <input data-br="cell" type="range" min={1} max={32} step={1} aria-label="Pixel size" className="br-ruler" />
@@ -194,7 +194,7 @@ export default function BitRot() {
         </section>
 
         <section className="br-sec">
-          <h2>Ink</h2>
+          <h2>ink</h2>
           <div className="br-pair">
             <label className="br-f">
               <span className="br-l">Ink</span>
@@ -208,7 +208,7 @@ export default function BitRot() {
         </section>
 
         <section className="br-sec">
-          <h2>Output</h2>
+          <h2>output</h2>
           <div className="br-f">
             <div className="br-g br-out">
               <button data-br="savePng">PNG</button>
@@ -220,7 +220,7 @@ export default function BitRot() {
         </section>
 
         <section className="br-sec">
-          <h2>Keys</h2>
+          <h2>keys</h2>
           <dl className="br-keys">
             {shortcutList().map(([k, v]) => (
               <div key={k}>
