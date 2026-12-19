@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "./lib/ThemeContext";
 import { TypeStyleProvider } from "./lib/TypeStyleContext";
-import SideNav from "./components/SideNav";
+import SiteChrome from "./components/SiteChrome";
 
 export const metadata: Metadata = {
   title: "Nathan Ulrich - NYC Software Designer",
@@ -30,10 +30,7 @@ export default function RootLayout({
       <body className="antialiased">
         <ThemeProvider>
           <TypeStyleProvider>
-            <SideNav />
-            <div className="lg:ml-[228px]">
-              {children}
-            </div>
+            <SiteChrome>{children}</SiteChrome>
           </TypeStyleProvider>
         </ThemeProvider>
       </body>
