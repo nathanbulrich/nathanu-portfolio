@@ -987,8 +987,88 @@ export function mount(root: HTMLElement): () => void {
     ro.observe(cv);
   })();
 
+  // ---------- rot
+  // A design game: stop working and the design decays. After a grace period, pixels shake loose,
+  // break off and fall off the bottom of the window, faster the longer you stay still. Any input
+  // resets the clock. Fallen pixels are gone from the design (undo can't bring them back: rot is
+  // time, not an edit). The feel is set by the --rot-* tokens in bit-rot.css and the Rot debug box.
+  type Bit = { x: number; y: number; vx: number; vy: number; a: number; va: number; s: number; t: number };
+  const rcv = q<HTMLCanvasElement>("rot"), rcx = ctx(rcv), rbar = q("rotbar");
+  const rtok = (k: string) => getComputedStyle(root).getPropertyValue(`--rot-${k}`).trim();
+  const rnum = (k: string, d: number) => { const v = parseFloat(rtok(k)); return isNaN(v) ? d : v; };
+  const readRot = () => ({
+    on: (rtok("on") || "on") === "on", bar: (rtok("bar") || "on") === "on", order: rtok("order") || "loose",
+    grace: rnum("grace", 5), rate: rnum("rate", 8), double: rnum("double", 4), gravity: rnum("gravity", 2400),
+    scatter: rnum("scatter", 60), spin: rnum("spin", 0), shake: rnum("shake", 300),
+  });
+  let R = readRot(), bits: Bit[] = [], lastIn = performance.now(), prev = lastIn, racc = 0, rdirty = false, rsaved = 0, rraf = 0;
+  on(root, "br:tokens", () => { R = readRot(); });
+  const poke = () => { lastIn = performance.now(); };
+  for (const ev of ["pointermove", "pointerdown", "keydown", "wheel", "input"]) on(window, ev, poke, true);
+
+  // Which pixels go: loose ones (fewest lit neighbours) erode first, or random, or from the bottom up
+  function loosen(n: number, now: number) {
+    if (!src) return;
+    const b = bc(), a = cover(b).a, { gw, gh } = gdim(), lit0: number[] = [];
+    for (let i = 0; i < a.length; i++) if (a[i] >= THR) lit0.push(i);
+    if (!lit0.length) return;
+    const on_ = (x: number, y: number) => x >= 0 && y >= 0 && x < gw && y < gh && a[y * gw + x] >= THR;
+    const key = (i: number) => {
+      const x = i % gw, y = (i / gw) | 0, r = Math.random();
+      if (R.order === "random") return r;
+      if (R.order === "bottom") return -y + r;
+      return +on_(x - 1, y) + +on_(x + 1, y) + +on_(x, y - 1) + +on_(x, y + 1) + r;
+    };
+    const pick = lit0.map((i) => [key(i), i]).sort((p, q2) => p[0] - q2[0]).slice(0, n).map((p) => p[1]);
+    const c = ctx(src), sc = R.scatter * dpr, sp = (R.spin * Math.PI) / 180;
+    for (const i of pick) {
+      const x = i % gw, y = (i / gw) | 0;
+      const o: Op = { t: "p", v: 0, ...cellsOp({ x0: x, y0: y, x1: x, y1: y }) };
+      ops.push(o);
+      for (const h of hist) h.push(o);
+      for (const h of redo) h.push(o);
+      if (float) float.base.push(o);
+      apply(c, o);
+      a[i] = 0;
+      bits.push({ x: x * b, y: y * b, vx: (Math.random() - 0.5) * 2 * sc, vy: -Math.random() * sc * 0.5, a: 0, va: (Math.random() - 0.5) * 2 * sp, s: b, t: now + R.shake * (0.5 + Math.random() * 0.5) });
+    }
+    for (const k of [...covs.keys()]) if (k !== b) covs.delete(k);
+    rdirty = true;
+    repaint();
+  }
+
+  function rtick(now: number) {
+    rraf = requestAnimationFrame(rtick);
+    const dt = Math.min(0.05, (now - prev) / 1000), idle = (now - lastIn) / 1000;
+    prev = now;
+    rbar.hidden = !(R.on && R.bar);
+    rbar.style.setProperty("--left", String(R.on ? Math.max(0, 1 - idle / Math.max(0.1, R.grace)) : 1));
+    if (R.on && idle > R.grace && W > 1) {
+      racc += R.rate * Math.pow(2, (idle - R.grace) / Math.max(0.1, R.double)) * dt;
+      const n = Math.min(400, Math.floor(racc));
+      racc -= n;
+      if (n > 0) loosen(n, now);
+    } else racc = 0;
+    if (rdirty && now - rsaved > 1000) { saveEdits(); edCount(); rsaved = now; rdirty = false; }
+    if (rcv.width !== W || rcv.height !== H) { rcv.width = W; rcv.height = H; }
+    if (!bits.length) return;
+    rcx.clearRect(0, 0, W, H);
+    rcx.fillStyle = S.ink;
+    const g = R.gravity * dpr, j = dpr;
+    bits = bits.filter((p) => {
+      if (now < p.t) { rcx.fillRect(p.x + (Math.random() - 0.5) * 2 * j, p.y + (Math.random() - 0.5) * 2 * j, p.s, p.s); return true; }
+      p.vy += g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt;
+      if (p.y > H + p.s * 2) return false;
+      if (!p.a) { rcx.fillRect(p.x, p.y, p.s, p.s); return true; }
+      rcx.save(); rcx.translate(p.x + p.s / 2, p.y + p.s / 2); rcx.rotate(p.a); rcx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s); rcx.restore();
+      return true;
+    });
+  }
+  rraf = requestAnimationFrame(rtick);
+
   return () => {
     alive = false;
+    cancelAnimationFrame(rraf);
     cancelAnimationFrame(raf);
     cancelAnimationFrame(pend);
     ro?.disconnect();

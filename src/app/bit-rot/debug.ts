@@ -36,6 +36,20 @@ export const GROUPS: Group[] = [
       k("--k-disabled", "Disabled", "29"),
     ],
   },
+  {
+    id: "rot", title: "Rot", target: ".br", controls: [
+      { k: "--rot-on", label: "Rot", v: "on", options: [["on", "On"], ["off", "Off"]] },
+      { k: "--rot-grace", label: "Grace before rot", v: "5", min: 0, max: 60, step: 0.5, unit: "s" },
+      { k: "--rot-rate", label: "Starting rate", v: "8", min: 0.5, max: 200, step: 0.5, unit: "px/s" },
+      { k: "--rot-double", label: "Rate doubles every", v: "4", min: 0.5, max: 60, step: 0.5, unit: "s" },
+      { k: "--rot-shake", label: "Shake before falling", v: "300", min: 0, max: 2000, step: 10, unit: "ms" },
+      { k: "--rot-gravity", label: "Gravity", v: "2400", min: 100, max: 8000, step: 50, unit: "px/s²" },
+      { k: "--rot-scatter", label: "Scatter", v: "60", min: 0, max: 600, step: 5, unit: "px/s" },
+      { k: "--rot-spin", label: "Spin", v: "0", min: 0, max: 1440, step: 10, unit: "°/s" },
+      { k: "--rot-order", label: "What goes first", v: "loose", options: [["loose", "Loose pixels (erode)"], ["random", "Random"], ["bottom", "Bottom up"]] },
+      { k: "--rot-bar", label: "Timer line", v: "on", options: [["on", "Show"], ["off", "Hide"]] },
+    ],
+  },
 ];
 
 const cssValue = (c: Ctl, v: string) => ("unit" in c ? v + c.unit : v);

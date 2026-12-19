@@ -62,6 +62,8 @@ export default function BitRot() {
 
         <div className="br-stage" data-br="stage">
           <canvas data-br="cv" aria-label="Pixel rendering of the word" />
+          <canvas data-br="rot" className="br-rotcv" aria-hidden="true" />
+          <div className="br-rotbar" data-br="rotbar" aria-hidden="true"><i /></div>
           <i className="br-hov" data-br="hov" />
           <i className="br-sel" data-br="sel" />
           <div className="br-tip" data-br="tip" />
@@ -83,7 +85,7 @@ export default function BitRot() {
             <button className="br-btn br-done" data-br="done">Done</button>
           </div>
         </div>
-        {[["colors", "Colors"]].map(([id, title]) => (
+        {[["colors", "Colors"], ["rot", "Rot"]].map(([id, title]) => (
           <div className="br-debug" data-br-debug={id} key={id}>
             <header><span>{title}</span><button data-close="" aria-label={`Hide ${title}`}>✕</button></header>
             <div data-list="" style={{ display: "grid", gap: 10 }} />

@@ -7,6 +7,17 @@
   --paper: #000000;
   --ink: #ff3b1f;
   --fg-base: #ffffff;
+  /* Rot: the decay game (see the rot section of engine.ts) */
+  --rot-on: on;
+  --rot-grace: 5;       /* seconds still before rot starts */
+  --rot-rate: 8;        /* pixels per second when it starts */
+  --rot-double: 4;      /* the rate doubles every this many seconds */
+  --rot-shake: 300;     /* ms a pixel shakes before it drops */
+  --rot-gravity: 2400;  /* px/s² */
+  --rot-scatter: 60;    /* px/s of sideways kick */
+  --rot-spin: 0;        /* degrees per second */
+  --rot-order: loose;   /* loose | random | bottom */
+  --rot-bar: on;
   --k-ink: 0%;          /* how much the ink tints text and lines */
   --fg: color-mix(in srgb, var(--fg-base), var(--ink) var(--k-ink));
   --k-bg: 0%;           /* app background */
@@ -76,6 +87,11 @@
 .br-view { grid-area: view; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .br-stage { position: relative; flex: 1; min-height: 0; background: var(--paper); overflow: hidden; cursor: default; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .br-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Rot: falling pixels on their own layer, and a line along the top that drains toward the next rot */
+.br-rotcv { pointer-events: none; z-index: 1; }
+.br-rotbar { position: absolute; left: 0; right: 0; top: 0; z-index: 3; height: 2px; pointer-events: none; }
+.br-rotbar[hidden] { display: none; }
+.br-rotbar i { display: block; height: 100%; background: var(--ink); transform-origin: 0 50%; transform: scaleX(var(--left, 1)); }
 .br-hov { position: absolute; left: 0; top: 0; display: none; pointer-events: none; outline: 1px solid #fff; outline-offset: -1px; mix-blend-mode: difference; }
 .br-sel { position: absolute; left: 0; top: 0; display: none; pointer-events: none; outline: 1px solid var(--hi); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7); }
 .br-tip { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); padding: 6px 10px; background: var(--bg); border: 1px solid var(--line-2); color: var(--mid); pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity 0.15s; }
@@ -232,7 +248,8 @@
 /* ---------- debug panel for the panel tokens */
 .br-debug { position: absolute; top: 16px; right: 16px; z-index: 4; width: 260px; display: none; padding: 12px; background: color-mix(in srgb, var(--float) 96%, transparent); border: 1px solid var(--line-2); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); font-size: 11px; color: var(--mid); }
 .br.show-debug .br-debug { display: grid; gap: 10px; }
-.br-debug[data-br-debug="colors"] { max-height: calc(100% - 120px); overflow-y: auto; }
+.br-debug[data-br-debug="colors"], .br-debug[data-br-debug="rot"] { max-height: calc(100% - 120px); overflow-y: auto; }
+.br-debug[data-br-debug="rot"] { right: 288px; }
 .br-debug label:has(input[type="color"]) { grid-template-columns: 1fr auto auto; }
 .br-debug label code { font: inherit; color: var(--dim); font-variant-numeric: tabular-nums; }
 .br-debug input[type="color"] { width: 28px; height: 20px; padding: 0; border: 1px solid var(--line-2); background: none; cursor: pointer; }
